@@ -74,7 +74,8 @@ async function pull(){
   const local=E.pages;E.pages=j.pages||{};
   for(const k of DIRTY)if(local[k])E.pages[k]=local[k];else delete E.pages[k]; /* changes not sent yet win */
   if(PIN&&!lsGet(LS+"-moved",0)){for(const k in local)if(!E.pages[k]){E.pages[k]=local[k];DIRTY.add(k)}for(const k in E.pages)for(const it of (E.pages[k].items||[]))if(it.img&&IMG[it.img]&&/^data:/.test(IMG[it.img])&&!REMOTE[it.img]&&!PICQ.includes(it.img))PICQ.push(it.img);lsSet(LS+"-moved",1);lsSet(LS+"-picq",PICQ);if(DIRTY.size||PICQ.length)push()}
-  lsSet(LS,E);return before!==JSON.stringify(E.pages);
+  const lc=j.lib&&window.tbLib?tbLib(j.lib):false;
+  lsSet(LS,E);return lc||before!==JSON.stringify(E.pages);
  }catch(e){return false}
 }
 window.addEventListener("pagehide",()=>{if(DIRTY.size)push(true)});

@@ -1,10 +1,12 @@
-/* Thrive Bank - Page Edits  (Code.gs v1, Dec 2026)
+/* Thrive Bank - Page Edits  (Code.gs v2, Dec 2026)
    The Thrive Bank site (cap136.github.io/thrive) loads its edits from this sheet and saves them
    here, so your phone and computer match.
    Tabs (made automatically the first time):
      Pages      - one row per edited page (data, don't type here). "_site" holds the header plus
                   every change to cards, names, tags and links
      Pictures   - pictures added in Edit page
+     Library    - everything on the site's Manage page. "On site" TRUE = visitors can see it.
+                  The rest stays private: it's only sent to someone with the PIN
      Settings   - Editor PIN (needed to save from the site; anyone can view the site)
      Change Log - one line in plain words every time an edit saves (newest at the top)
      Save point ... - frozen copies of the Pages tab (on the site: More > Save points)
@@ -27,6 +29,8 @@ function doPost(e) {
     if (b.action === 'check') return out_({ ok: true });
     if (b.action === 'savePage') return out_(savePage_(String(b.page || ''), String(b.data || '')));
     if (b.action === 'savePic') return out_(savePic_(String(b.id || ''), String(b.data || '')));
+    if (b.action === 'lib') return out_({ ok: true, items: libRead_(false) });
+    if (b.action === 'libSave') return out_(libSave_(b.items || [], b.del || []));
     if (b.action === 'points') return out_(points_());
     if (b.action === 'makePoint') return out_(makePoint_(String(b.name || '')));
     if (b.action === 'restorePoint') return out_(restorePoint_(String(b.tab || '')));
@@ -65,7 +69,7 @@ function readAll_() {
   for (let i = 1; i < pv.length; i++) if (pv[i][0] && pv[i][1]) { try { pages[pv[i][0]] = JSON.parse(joined_(pv[i])); } catch (x) {} }
   const iv = pics_().getDataRange().getValues();
   for (let i = 1; i < iv.length; i++) if (iv[i][0] && iv[i][2]) pics[iv[i][0]] = iv[i][2];
-  return { ok: true, pages: pages, pics: pics, at: new Date().toISOString() };
+  return { ok: true, pages: pages, pics: pics, lib: libRead_(true), at: new Date().toISOString() };
 }
 
 /* a cell holds 50,000 characters, so long edits carry on in column D and after */
@@ -91,11 +95,57 @@ function savePage_(page, data) {
   return { ok: true };
 }
 
+/* ---------- Library (the Manage page) ---------- */
+const LIBF_ = ['id', 'on', 'title', 'type', 'url', 'note', 'kind', 'std', 'strat', 'ef', 'aud', 'grp', 'src', 'cost', 'mine', 'guess', 'pick', 'at'];
+const LIBH_ = ['ID', 'On site', 'Name', 'Type', 'Link', 'Short description', 'Show with', 'Standards', 'Strategies', 'EF skills', 'Who it is for', 'My group', 'Where it is', 'Cost', 'My file', 'Likely area', 'Top pick', 'Added'];
+const LIST_ = { std: 1, strat: 1, ef: 1, aud: 1 }, BOOL_ = { on: 1, pick: 1 };
+const lib_ = () => tab_('Library', LIBH_, [120, 70, 320, 100, 200, 320]);
+function yes_(v) { return v === true || String(v).toUpperCase() === 'TRUE'; }
+function libRead_(publicOnly) {
+  const v = lib_().getDataRange().getValues(), out = [];
+  for (let i = 1; i < v.length; i++) {
+    if (!v[i][0] || !v[i][2] || (publicOnly && !yes_(v[i][1]))) continue;
+    const r = {};
+    LIBF_.forEach((f, j) => { const x = v[i][j]; r[f] = BOOL_[f] ? yes_(x) : LIST_[f] ? String(x || '').split(',').map(s => s.trim()).filter(String) : x instanceof Date ? x.toISOString() : String(x == null ? '' : x).trim(); });
+    if (publicOnly) { delete r.mine; delete r.guess; delete r.pick; delete r.at; if (/dropbox\.com\/(preview|home)\//i.test(r.url)) r.url = ''; }
+    out.push(r);
+  }
+  return out;
+}
+/* a name that starts like a formula gets a space in front so it stays text */
+function cell_(f, x) { return BOOL_[f] ? !!x : LIST_[f] ? (x || []).join(', ') : String(x == null ? '' : x); }
+const row_ = r => LIBF_.map((f, j) => typeof r[j] === 'string' && /^[=+]/.test(r[j]) ? ' ' + r[j] : r[j]);
+function libSave_(items, del) {
+  const sh = lib_(), v = sh.getDataRange().getValues(), at = {}, log = { shown: [], hidden: [], added: [], changed: [] };
+  for (let i = 1; i < v.length; i++) if (v[i][0]) at[String(v[i][0])] = i;
+  const touched = {}, fresh = [];
+  items.forEach(p => {
+    const id = String(p.id || ''); if (!id) return;
+    let i = at[id], isNew = i === undefined;
+    if (isNew) { if (!p.title) return; i = v.length; v.push(LIBF_.map(() => '')); v[i][0] = id; v[i][1] = false; v[i][16] = false; at[id] = i; fresh.push(i); }
+    const was = yes_(v[i][1]);
+    LIBF_.forEach((f, j) => { if (j && f in p) v[i][j] = cell_(f, p[f]); });
+    if (!isNew) touched[i] = 1;
+    const now = yes_(v[i][1]), nm = String(p.title || v[i][2]);
+    (isNew ? log.added : now && !was ? log.shown : !now && was ? log.hidden : log.changed).push(nm);
+  });
+  const w = LIBF_.length, rows = Object.keys(touched).map(Number).filter(i => fresh.indexOf(i) < 0).sort((a, b) => a - b);
+  for (let a = 0; a < rows.length;) { let b = a; while (b + 1 < rows.length && rows[b + 1] === rows[b] + 1) b++; sh.getRange(rows[a] + 1, 1, b - a + 1, w).setValues(rows.slice(a, b + 1).map(i => row_(v[i]))); a = b + 1; }
+  if (fresh.length) { const need = fresh[fresh.length - 1] + 1; if (need > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), need - sh.getMaxRows() + 50); sh.getRange(fresh[0] + 1, 1, fresh.length, w).setValues(fresh.map(i => row_(v[i]))); }
+  const gone = del.map(String).filter(id => at[id] !== undefined).map(id => at[id]).sort((a, b) => b - a);
+  const names = gone.map(i => String(v[i][2])); gone.forEach(i => sh.deleteRow(i + 1));
+  const L = (t, a) => a.length ? t + ' ' + (a.length > 6 ? a.length + ' things' : a.map(n => '"' + n + '"').join(', ')) : '';
+  logChange_('manage', [L('Added', log.added), L('Showed on the site:', log.shown), L('Hid from the site:', log.hidden), L('Changed', log.changed), L('Deleted', names)].filter(String).join('; '));
+  return { ok: true };
+}
+
 /* ---------- Change Log + save points ---------- */
 const clog_ = () => tab_('Change Log', ['When', 'Page', 'What changed'], [160, 170, 620]);
 function pageName_(k) {
   if (k === '_site') return 'Whole bank (header, cards, tags)';
-  if (k === 'home') return 'Home';
+  if (k === 'home') return 'Standards';
+  if (k === 'start') return 'Home';
+  if (k === 'manage') return 'Manage page';
   const m = /^(standard|strategy)-(.+)$/.exec(k); if (m) return (m[1] === 'standard' ? 'Standard ' : 'Strategy: ') + m[2];
   return k;
 }

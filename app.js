@@ -27,8 +27,19 @@ function rebuild(){
   const it=items(bankOf());D={};BY={};
   for(const l in SEED)D[l]=SEED[l].map(x=>Object.assign({},x,it[x.id]||{}));
   for(const id in it){const x=it[id];if(x.isNew&&D[x.list])D[x.list].unshift(Object.assign({id},x))}
+  for(const id in LIB)if(LIB[id].on&&!LIB[id].gone){const x=libItem(LIB[id]);(D[x.list]||D.res).push(x)}
   for(const l in D){D[l].forEach(x=>{BY[x.id]=x});D[l]=D[l].filter(x=>!x.gone)}
 }
+/* ---------- the Library tab of the sheet: things added on the Manage page ----------
+   Visitors only ever get the ones switched on. A private Dropbox link isn't shown to them. */
+const LIB={};
+const privUrl=u=>/^https?:\/\/(www\.)?dropbox\.com\/(preview|home)\//i.test(u||"");
+const libItem=r=>({id:r.id,lib:true,list:r.kind||"res",title:r.title,type:r.type,fmt:r.type,kind:r.type,url:privUrl(r.url)?"":r.url,web:privUrl(r.url)?"":r.url,note:r.note,idea:r.note,moment:r.note,author:"",std:r.std||[],strat:r.strat||[],ef:r.ef||[],aud:r.aud||[],buddy:[],cost:r.cost,grp:r.grp});
+const libCache=()=>lset("thriveLib",JSON.stringify(Object.values(LIB).filter(r=>r.on).map(r=>Object.assign({},r,{mine:"",guess:""}))));
+try{JSON.parse(lget("thriveLib")||"[]").forEach(r=>{LIB[r.id]=r})}catch(e){}
+window.tbLib=rows=>{const was=JSON.stringify(Object.values(LIB).filter(r=>r.on).map(r=>libItem(r)));const keep={};rows.forEach(r=>{keep[r.id]=1;LIB[r.id]=Object.assign({},LIB[r.id]||{},r,{on:true,url:r.url||(LIB[r.id]||{}).url||""})});
+  for(const id in LIB)if(LIB[id].on&&!keep[id]){if(LIB[id].at===undefined)delete LIB[id];else LIB[id].on=false}
+  if(window.libPending)libPending();libCache();return was!==JSON.stringify(Object.values(LIB).filter(r=>r.on).map(r=>libItem(r)))};
 const get=(l,code)=>BY[l+"-"+code]||{name:code,id:l+"-"+code};
 /* change one thing: field can be "title" or a line in a list such as "talk.1" */
 function put(site,id,field,val){
@@ -36,7 +47,7 @@ function put(site,id,field,val){
   const [f,i]=field.split(".");
   if(i==null)o[f]=val;else{const a=(BY[id][f]||[]).slice();a[+i]=val;o[f]=a}
 }
-window.tbSetField=(site,key,val)=>{const [id,f]=key.split("|");put(site,id,f,val)};
+window.tbSetField=(site,key,val)=>{const [id,f]=key.split("|");if(LIB[id]){libSet(id,{[f==="idea"||f==="moment"?"note":f]:val});return}put(site,id,f,val)};
 
 /* ---------- small pieces ---------- */
 /* text that belongs to the bank: renaming it changes it everywhere it shows */
@@ -180,7 +191,7 @@ function standardPage(code){
 
 const optsFor=(l,f="name")=>D[l].map(x=>[x.code,l==="std"?x.code+" "+x.text.slice(0,42):x[f]]);
 const sel=(o,k,opts,ph)=>`<select data-flt="${o}.${k}" aria-label="${ph}"><option value="">${ph}</option>${opts.map(([v,n])=>`<option value="${esc(v)}"${FL[o][k]===v?" selected":""}>${esc(n)}</option>`).join("")}</select>`;
-const FL={lib:{q:"",type:"",std:"",ef:"",strat:""},media:{best:"",age:"",std:""},calm:{q:"",fmt:""},x:{mode:"ef"}};
+const FL={lib:{q:"",type:"",std:"",ef:"",strat:"",grp:""},media:{best:"",age:"",std:""},calm:{q:"",fmt:""},x:{mode:"ef"}};
 const uniq=a=>[...new Set(a.filter(Boolean))].sort();
 const hitQ=(x,q)=>!q||JSON.stringify([x.title,x.author,x.note,x.idea,x.moment,x.tags,x.fmt,x.type]).toLowerCase().includes(q.toLowerCase());
 const search=(o,ph)=>`<input type="search" data-flt="${o}.q" placeholder="${ph}" aria-label="${ph}" value="${esc(FL[o].q)}">`;
@@ -216,10 +227,10 @@ function crosswalk(){
 
 function library(){
   const f=FL.lib,ty=x=>x.list==="book"?"Book":x.list==="calm"?"Calm tool":x.type,all=[...D.res,...D.book,...D.calm];
-  const its=all.filter(r=>audOK(r)&&(!f.type||ty(r)===f.type)&&(!f.std||stdHas(r,f.std))&&(!f.ef||(r.ef||[]).includes(f.ef))&&(!f.strat||(r.strat||[]).includes(f.strat))&&hitQ(r,f.q));
+  const its=all.filter(r=>audOK(r)&&(!f.type||ty(r)===f.type)&&(!f.std||stdHas(r,f.std))&&(!f.ef||(r.ef||[]).includes(f.ef))&&(!f.strat||(r.strat||[]).includes(f.strat))&&(!f.grp||r.grp===f.grp)&&hitQ(r,f.q)),grps=uniq(all.map(r=>r.grp));
   const calm=its.filter(x=>x.list==="calm"),rest=its.filter(x=>x.list!=="calm");
   return `<h2>Library: everything in one place</h2>
-  <div class="filters" data-pe="v.flt">${search("lib","Search titles, notes, authors")}${sel("lib","type",uniq(all.map(ty)).map(t=>[t,t]),"All types")}${sel("lib","std",optsFor("std"),"All standards")}${sel("lib","ef",optsFor("ef"),"All EF skills")}${sel("lib","strat",optsFor("strat"),"All strategies")}<button type="button" class="chip" data-reset="lib">Reset</button>${addB("res","a resource",{aud:["teacher"],std:["*"]})}</div>
+  <div class="filters" data-pe="v.flt">${search("lib","Search titles, notes, authors")}${sel("lib","type",uniq(all.map(ty)).map(t=>[t,t]),"All types")}${sel("lib","std",optsFor("std"),"All standards")}${sel("lib","ef",optsFor("ef"),"All EF skills")}${sel("lib","strat",optsFor("strat"),"All strategies")}${grps.length?sel("lib","grp",grps.map(g=>[g,g]),"All groups"):""}<button type="button" class="chip" data-reset="lib">Reset</button>${addB("res","a resource",{aud:["teacher"],std:["*"]})}</div>
   <p class="muted count">${its.length} item${its.length===1?"":"s"}</p>
   <div data-pe="v.lib">${rest.map(x=>CARDS[x.list](x)).join("")||(calm.length?"":`<div class="empty">Nothing matches. Try Reset, or switch the Viewing bar to Everyone.</div>`)}</div>
   ${calm.length?`<h3>Calm tools</h3><div class="grid" data-pe="v.libc">${calm.map(calmCard).join("")}</div>`:""}`;
@@ -264,7 +275,7 @@ function aboutPage(){
 }
 
 /* ---------- which page ---------- */
-const PAGES={start,home,strategies:()=>strategies(),crosswalk,library,media:mediaPage,books:booksPage,talk:talkPage,about:aboutPage};
+const PAGES={start,home,manage:()=>window.managePage?managePage():"",strategies:()=>strategies(),crosswalk,library,media:mediaPage,books:booksPage,talk:talkPage,about:aboutPage};
 window.tbKey=()=>{
   let h=decodeURIComponent((location.hash||"").slice(1)).replace(/^\//,"").replace(/^standard\//,"standard-").split("?")[0];
   if(h==="media-best")return "media";
@@ -274,7 +285,7 @@ function route(){
   rebuild();const k=tbKey(),m=/^(standard|strategy)-(\w+)$/.exec(k);
   $("#view").innerHTML=m?(m[1]==="standard"?standardPage(m[2]):strategies(m[2])):PAGES[k]();
   const all=$("[data-all]");if(all)allBtn(all);
-  tbMast();
+  tbMast();if(window.manageBar)manageBar();
 }
 /* the header is fixed HTML, so her edits to it stay put; only highlights and shared names change */
 function tbMast(){
@@ -332,31 +343,36 @@ const FIELDS={
 };
 const box=document.createElement("div");box.className="tb-box";box.hidden=true;box.setAttribute("role","dialog");box.setAttribute("aria-label","Details and tags");document.body.appendChild(box);
 let boxId=null,boxT=null,boxSnap=false,pos=null;
+FIELDS.lib=[["title","Name"],["type","Type","pick"],["url","Link","url"],["note","Short description","area"],["kind","Show it with","sel"],["grp","My group","pick"],["std","Standards","multi"],["aud","Who it's for","multi"],["strat","Strategies","multi"],["ef","EF skills","multi"],["cost","Cost"]];
+["res","book","media","calm"].forEach(l=>FIELDS[l].splice(2,0,["grp","My group","pick"]));
+const boxX=()=>LIB[boxId]||BY[boxId];
 const optList=f=>f==="std"?ALLSTD():optsFor(f);
 function msHTML(x,f,lab){const v=x[f]||[];const o=optList(f);return `<details class="ms" data-k="${f}"><summary><b>${lab}:</b> <span>${esc(v.map(c=>f==="std"?(c==="*"?"All":c):(o.find(y=>y[0]===c)||[c,c])[1]).join(", ")||"none yet")}</span></summary><div>${o.map(([c,n])=>`<label class="ck"><input type="checkbox" value="${esc(c)}"${v.includes(c)?" checked":""}>${esc(n)}</label>`).join("")}</div></details>`}
 function openBox(id){
-  flush();const x=BY[id];if(!x)return;PageEditor.deselect();boxId=id;boxSnap=false;
+  flush();const x=LIB[id]||BY[id];if(!x)return;PageEditor.deselect();boxId=id;boxSnap=false;
   box.innerHTML=`<div class="tb-h"><span>Details and tags</span><button type="button" data-x="small" aria-label="Shrink or open the box" title="Shrink">&#8211;</button><button type="button" data-x="close" aria-label="Close" title="Close">&times;</button></div><div class="tb-b">
-  ${FIELDS[x.list].map(([f,lab,k])=>{const v=x[f];
+  ${FIELDS[LIB[id]?"lib":x.list].map(([f,lab,k])=>{const v=x[f];
     if(k==="multi")return msHTML(x,f,lab);
     if(k==="check")return `<label class="ck"><input type="checkbox" data-k="${f}"${v?" checked":""}>${esc(lab)}</label>`;
     if(k==="area")return `<label>${esc(lab)}<textarea data-k="${f}">${esc(v)}</textarea></label>`;
     if(k==="lines")return `<label>${esc(lab)}<textarea data-k="${f}" data-lines="1" rows="5">${esc((v||[]).join("\n"))}</textarea></label>`;
-    if(k==="pick"){const o=f==="age"?["Kids","Teens","Adults"]:uniq(D[x.list].map(y=>y[f]));return `<label>${esc(lab)}<input type="text" data-k="${f}" list="dl-${f}" value="${esc(v)}"><datalist id="dl-${f}">${o.map(y=>`<option value="${esc(y)}">`).join("")}</datalist></label>`}
+    if(k==="sel")return `<label>${esc(lab)}<select data-k="${f}">${[["res","Resources"],["calm","Calm tools"],["book","Books"],["media","Movies and shows"]].map(([c,n])=>`<option value="${c}"${(v||"res")===c?" selected":""}>${n}</option>`).join("")}</select></label>`;
+    if(k==="pick"){const o=f==="age"?["Kids","Teens","Adults"]:f==="grp"?uniq(Object.values(LIB).concat(Object.values(BY)).map(y=>y.grp)):uniq((LIB[id]?Object.values(LIB).concat(D.res):D[x.list]).map(y=>y[f]));return `<label>${esc(lab)}<input type="text" data-k="${f}" list="dl-${f}" value="${esc(v)}"><datalist id="dl-${f}">${o.map(y=>`<option value="${esc(y)}">`).join("")}</datalist></label>`}
     return `<label>${esc(lab)}<input type="${k==="url"?"url":"text"}" data-k="${f}" value="${esc(v)}"></label>`}).join("")}
-  ${x.list==="std"?"":`<button type="button" class="tb-del" data-x="del">Remove from the bank</button>`}<div class="tb-say" role="status">Saves as you go. Tap outside to close.</div></div>`;
+  ${x.list==="std"?"":`<button type="button" class="tb-del" data-x="del">${LIB[id]||tbKey()==="manage"?"Hide from the site":"Remove from the bank"}</button>`}<div class="tb-say" role="status">Saves as you go. Tap outside to close.</div></div>`;
   box.hidden=false;box.classList.remove("small");
   if(!pos)pos={x:innerWidth-box.offsetWidth-16,y:90};placeBox();
 }
 function placeBox(){pos.x=Math.max(8,Math.min(innerWidth-box.offsetWidth-8,pos.x));pos.y=Math.max(8,Math.min(innerHeight-60,pos.y));const h=Math.min(box.offsetHeight,innerHeight*.78);if(pos.y+h>innerHeight-8&&!box.classList.contains("small"))pos.y=Math.max(8,innerHeight-h-8);box.style.left=pos.x+"px";box.style.top=pos.y+"px"}
 const pend={};
 function flush(){clearTimeout(boxT);if(!boxId||!Object.keys(pend).length)return;const p=Object.assign({},pend);for(const k in pend)delete pend[k];const id=boxId;
+  if(LIB[id]){libSet(id,p,true);return}
   PageEditor.change(s=>{for(const f in p)put(s,id,f,p[f])},boxSnap);boxSnap=true}
 function closeBox(){if(box.hidden)return;flush();box.hidden=true;boxId=null}
 const later=(f,v)=>{pend[f]=v;clearTimeout(boxT);boxT=setTimeout(flush,450)};
 const fixUrl=u=>{u=u.trim();return !u||/^https?:\/\//i.test(u)?u:/^[a-z]+:/i.test(u)?"":"https://"+u};
 box.addEventListener("input",e=>{const t=e.target,ms=t.closest(".ms");
-  if(ms){const f=ms.dataset.k,x=BY[boxId];let v=(pend[f]||x[f]||[]).filter(c=>c!==t.value);if(t.checked)v=t.value==="*"?["*"]:v.filter(c=>c!=="*").concat(t.value);
+  if(ms){const f=ms.dataset.k,x=boxX();let v=(pend[f]||x[f]||[]).filter(c=>c!==t.value);if(t.checked)v=t.value==="*"?["*"]:v.filter(c=>c!=="*").concat(t.value);
     if(f==="std")ms.querySelectorAll("input").forEach(i=>{i.checked=v.includes(i.value)});
     const o=optList(f);ms.querySelector("summary span").textContent=v.map(c=>f==="std"?(c==="*"?"All":c):(o.find(y=>y[0]===c)||[c,c])[1]).join(", ")||"none yet";later(f,v);return}
   const f=t.dataset.k;if(!f)return;
@@ -364,10 +380,10 @@ box.addEventListener("input",e=>{const t=e.target,ms=t.closest(".ms");
 box.addEventListener("click",e=>{const b=e.target.closest("[data-x]");if(!b)return;
   if(b.dataset.x==="close")closeBox();
   else if(b.dataset.x==="small"){box.classList.toggle("small");placeBox()}
-  else if(b.dataset.x==="del"){flush();const id=boxId;box.hidden=true;boxId=null;PageEditor.change(s=>put(s,id,"gone",true))}});
+  else if(b.dataset.x==="del"){flush();const id=boxId;box.hidden=true;boxId=null;if(LIB[id])libSet(id,{on:false},true);else PageEditor.change(s=>put(s,id,"gone",true))}});
 {let d=null;box.addEventListener("pointerdown",e=>{const h=e.target.closest(".tb-h");if(!h||e.target.closest("button"))return;d={x:e.clientX-pos.x,y:e.clientY-pos.y};h.setPointerCapture(e.pointerId);e.preventDefault()});
  box.addEventListener("pointermove",e=>{if(d){pos={x:e.clientX-d.x,y:e.clientY-d.y};placeBox()}});box.addEventListener("pointerup",()=>{d=null});box.addEventListener("pointercancel",()=>{d=null})}
-document.addEventListener("pointerdown",e=>{if(!box.hidden&&!box.contains(e.target)&&!e.target.closest("[data-tb]"))closeBox()},true);
+document.addEventListener("pointerdown",e=>{if(!box.hidden&&!box.contains(e.target)&&!e.target.closest("[data-tb],[data-det]"))closeBox()},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!box.hidden)closeBox()});
 addEventListener("resize",()=>{if(!box.hidden)placeBox()});
 addEventListener("pagehide",()=>flush());
