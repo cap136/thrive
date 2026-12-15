@@ -5,7 +5,7 @@
    Settings tab, typed once on each device. Anyone can view. SHEET empty = viewing only. */
 (function(){
 "use strict";
-const SHEET="";
+const SHEET="https://script.google.com/macros/s/AKfycbxyPhB_03O-c5QmJh09ymXzawX3fbd3o-fgxCbQD1WE6jBC1SmWrG-97l1zp_CXSjtlMg/exec";
 const PINK="thrive-pe-pin";
 let PIN="";try{PIN=localStorage.getItem(PINK)||""}catch(e){}
 const setPin=v=>{PIN=v;try{localStorage.setItem(PINK,v)}catch(e){}};
