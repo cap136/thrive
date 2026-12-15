@@ -4,6 +4,8 @@ A resource bank for social-emotional learning, built on the Ohio K-2 SEL standar
 
 Live site: https://cap136.github.io/thrive/
 
+Home (`#start`) lists every category; each one opens in place. Strategies works the same way.
+
 - `data.js`: starting content (standards, skills, strategies, resources, books, media)
 - `calm.js`: calm tools, copied from the Emotion Regulation Strategy Library sheet on Dec 15, 2026
 - `app.js`: the pages, filters, Details and tags box, and printing

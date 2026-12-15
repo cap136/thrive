@@ -212,7 +212,7 @@ function curveText(d,it){
 
 
 /* ---------- what can be picked on the page ---------- */
-const CARD=".card,.comp,.panel,.quote,.calm,.tag,.badge,button,a[href],svg,.burst,.lk,.tile,.urow,.btn,.umenu > *,.art,.ucover,.lside,.otr,img,.sitpic,.ws,.die,figure";
+const CARD=".card,.cat,.comp,.panel,.quote,.calm,.tag,.badge,button,a[href],svg,.burst,.lk,.tile,.urow,.btn,.umenu > *,.art,.ucover,.lside,.otr,img,.sitpic,.ws,.die,figure";
 const TEXTSEL="h1,h2,h3,h4,h5,h6,p,li,td,th,label,b,strong,em,.chip,.n,.meta,.unum,.lede,span,a,button,div,summary,caption,figcaption,dt,dd";
 const INLINE=/^(B|I|EM|STRONG|BR|SMALL|U|SUB|SUP)$/;
 function isTexty(n){
@@ -591,7 +591,7 @@ function quickAlign(v){if(!sel)return;snap();
  const pe=PX(true),d=pe.el[sel.path]=pe.el[sel.path]||{};d.x=(d.x||0)+dx/pu;d.y=(d.y||0)+dy/pu;applyEl(n,d);cleanEl(pe,sel.path);save();drawSel()}
 /* opening buttons while editing: the click goes through, editing stays on */
 let passClick=false;
-function openIt(n){const c=clickableOf(n);if(!c)return;if(typing)endTyping();deselect();passClick=true;try{c.click()}finally{passClick=false}setTimeout(()=>{apply();window.scrollTo({top:0})},30)}
+function openIt(n){const c=clickableOf(n);if(!c)return;if(typing)endTyping();const h0=location.hash;deselect();passClick=true;try{c.click()}finally{passClick=false}setTimeout(()=>{apply();if(location.hash!==h0)window.scrollTo({top:0})},30)}
 /* file pickers must open from a real click (iPhone and Chrome need that) */
 let clickAct=null,clickT;
 function onClick(f){clickAct=f;clearTimeout(clickT);clickT=setTimeout(()=>{if(clickAct){const x=clickAct;clickAct=null;x()}},450)}

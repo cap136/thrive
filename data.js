@@ -11,11 +11,11 @@
    ===================================================================== */
 
 const COMPETENCIES = [
-  { id: "A", name: "Self-Awareness", color: "#f86b7f" },
-  { id: "B", name: "Self-Management", color: "#55b499" },
-  { id: "C", name: "Social Awareness", color: "#ffb347" },
-  { id: "D", name: "Relationship Skills", color: "#6fa8dc" },
-  { id: "E", name: "Responsible Decision-Making", color: "#9b7fd1" }
+  { id: "A", name: "Self-Awareness", desc: "Noticing feelings, knowing strengths and challenges, and asking for help.", color: "#f86b7f" },
+  { id: "B", name: "Self-Management", desc: "Handling big feelings, working toward goals and sticking with hard things.", color: "#55b499" },
+  { id: "C", name: "Social Awareness", desc: "Understanding how others feel, respecting differences and reading social cues.", color: "#ffb347" },
+  { id: "D", name: "Relationship Skills", desc: "Communicating, making and keeping friends, and working through conflict.", color: "#6fa8dc" },
+  { id: "E", name: "Responsible Decision-Making", desc: "Thinking ahead, weighing what could happen and being open to new things.", color: "#9b7fd1" }
 ];
 
 const STANDARDS = [
@@ -109,11 +109,11 @@ const EF_SKILLS = [
 ];
 
 const STRATEGIES = [
-  { id: "fwd", name: "Forward-Looking", desc: "Plan ahead: preview, first/then, picture the next step, set up the situation before it gets hard." },
-  { id: "breath", name: "Mindful Breathing", desc: "Use the body to calm the body: belly breaths, smell-the-flower, finish the stress cycle with movement." },
-  { id: "shift", name: "Attention Shifting", desc: "Move attention somewhere helpful: a calm tool, a distraction, a happy memory, a change of scene." },
-  { id: "reframe", name: "Cognitive Reframing", desc: "Change the story: 'not yet', 'what if they're doing their best?', 'what else could be true?'" },
-  { id: "meta", name: "Meta-Moment", desc: "Pause between feeling and reacting: notice, breathe, picture your best self, then choose (Brackett, RULER)." }
+  { id: "fwd", name: "Forward-Looking", when: "Transitions, new places, tests, and anything that has been hard before.", desc: "Plan ahead: preview, first/then, picture the next step, set up the situation before it gets hard." },
+  { id: "breath", name: "Mindful Breathing", when: "Racing hearts, tight muscles and worry, or settling a whole class.", desc: "Use the body to calm the body: belly breaths, smell-the-flower, finish the stress cycle with movement." },
+  { id: "shift", name: "Attention Shifting", when: "Getting unstuck from a feeling or thought, waiting, and short breaks.", desc: "Move attention somewhere helpful: a calm tool, a distraction, a happy memory, a change of scene." },
+  { id: "reframe", name: "Cognitive Reframing", when: "\"I can't\" moments, mistakes, and thinking someone did it on purpose.", desc: "Change the story: 'not yet', 'what if they're doing their best?', 'what else could be true?'" },
+  { id: "meta", name: "Meta-Moment", when: "The moment right before yelling, grabbing or shutting down. Adults too.", desc: "Pause between feeling and reacting: notice, breathe, picture your best self, then choose (Brackett, RULER)." }
 ];
 
 const BUDDIES = [

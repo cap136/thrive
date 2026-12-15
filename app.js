@@ -72,17 +72,76 @@ const CARDS={res:resCard,book:bookCard,media:mediaCard,calm:calmCard};
 const listOr=(a,fn,msg)=>a.length?a.map(fn).join(""):`<div class="empty">${msg}</div>`;
 const byBest=(a,b)=>(b.best?1:0)-(a.best?1:0);
 
+/* ---------- a category you can open: name, what it is and how many, then what's inside ----------
+   The button is separate from the words, so the words can still be renamed in place. */
+const OPEN={};
+const isOpen=(id,d)=>id in OPEN?OPEN[id]:!!d;
+function cat(o){const on=isOpen(o.id,o.open),b="cb-"+o.id,h=o.h||"h3";
+  return `<div class="cat${o.sub?" sub":""}${on?" open":""}" data-pe="v.cat-${o.id}" data-cat="${o.id}"><div class="cathd">
+  <div class="catn" style="background:${o.color}">${o.n}</div>
+  <div class="catt"><${h}>${o.title}</${h}>${o.desc}${o.meta?`<div class="muted catm">${o.meta}</div>`:""}</div>
+  <button type="button" class="cato" aria-expanded="${on}" aria-controls="${b}" aria-label="${on?"Close":"Open"} ${esc(o.label)}"><span>${on?"Close":"Open"}</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button>
+  </div><div class="catbd" id="${b}"${on?"":" hidden"}>${o.body}</div></div>`}
+function setCat(el,on){OPEN[el.dataset.cat]=on;el.classList.toggle("open",on);const b=el.querySelector(":scope > .cathd > .cato");
+  b.setAttribute("aria-expanded",on);b.firstElementChild.textContent=on?"Close":"Open";b.setAttribute("aria-label",b.getAttribute("aria-label").replace(/^\w+/,on?"Close":"Open"));
+  el.querySelector(":scope > .catbd").hidden=!on;
+  const all=$("[data-all]");if(all)allBtn(all);if(window.PageEditor)PageEditor.apply()}
+const topCats=()=>[...document.querySelectorAll("#view .cat:not(.sub)")];
+function allBtn(b){const every=topCats().every(c=>c.classList.contains("open"));b.dataset.all=every?"0":"1";b.textContent=every?"Close all":"Open all"}
+const allB=()=>`<button type="button" class="chip" data-all="1">Open all</button>`;
+const tally=(a,f)=>{const n={};a.forEach(x=>{const k=f(x);if(k)n[k]=(n[k]||0)+1});return Object.entries(n).sort((x,y)=>y[1]-x[1])};
+const MANY={Activity:"Activities",Practice:"Practices"},plural=(w,n)=>n===1?w:MANY[w]||w+"s";
+const low=w=>w.startsWith("YouTube")?w:w.toLowerCase();
+
 /* ---------- pages ---------- */
-function home(){
-  return `<div class="hero">
+function start(){
+  const calm=D.calm.filter(audOK),res=D.res.filter(audOK),books=D.book.filter(audOK),media=D.media.filter(audOK);
+  const stdsFor=(f,c)=>`<div class="tags"><span class="muted">Standards:</span> ${stdTags(D.std.filter(s=>(s[f]||[]).includes(c)).map(s=>s.code))}</div>`;
+  const rows=a=>a.length?`<ul class="rows">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<div class="empty">Nothing here for this view yet. Switch the Viewing bar to Everyone.</div>`;
+  const go=(href,set,name,n)=>`<a class="golink" href="${href}" data-set="${esc(set)}"><b>${esc(name)}</b><span>${n}</span></a>`;
+  const more=(href,t)=>`<div class="btns"><a class="btn" href="${href}">${t}</a></div>`;
+  const p=t=>`<p>${t}</p>`;
+  const teach=[
+    cat({id:"std",n:D.std.length,color:"#f9a3af",title:"Ohio SEL standards",label:"Ohio SEL standards",desc:p("What K-2 students learn about feelings, goals, friendships and choices. Everything else here connects to these."),
+      body:D.comp.map(c=>{const ss=D.std.filter(s=>s.code[0]===c.code);return cat({id:"comp-"+c.code,sub:1,h:"h4",n:c.code,color:c.color,title:F(c,"name"),label:c.name,desc:F(c,"desc","p"),
+        body:`<ul class="stdl">${ss.map(s=>`<li><a href="#standard-${s.code}">${chip(s)}${F(s,"text")}</a></li>`).join("")}</ul>`})}).join("")+more("#standards","See all the standards")}),
+    cat({id:"strat",n:D.strat.length,color:"#ffd37e",title:"Regulation strategies",label:"Regulation strategies",desc:p("Five ways to handle a big feeling, each with calm tools to practice it."),
+      body:rows(D.strat.map(s=>{const n=calm.filter(t=>t.strat[0]===s.code).length;return `${F(s,"name","b")}${F(s,"desc","div")}<div class="btns"><a class="btn alt" href="#strategy-${s.code}">See ${n} calm tool${n===1?"":"s"}</a></div>`}))}),
+    cat({id:"ef",n:D.ef.length,color:"#8fd3bd",title:"Executive functioning skills",label:"Executive functioning skills",desc:p("The thinking skills that help people start, plan, wait, remember and finish."),
+      body:rows(D.ef.map(x=>`${F(x,"name","b")}${F(x,"kid","div",' class="kid"')}${stdsFor("ef",x.code)}`))+more("#crosswalk","See them side by side")}),
+    cat({id:"needs",n:D.needs.length,color:"#a9cdd3",title:"Human needs",label:"Human needs",desc:p("What has to be in place first. It's hard to learn a skill when you don't feel safe, rested or connected."),
+      body:rows(D.needs.map(x=>`${F(x,"name","b")}${F(x,"desc","div")}${stdsFor("needs",x.code)}`))}),
+    cat({id:"buddy",n:D.buddy.length,color:"#c9b8ea",title:"Brain Buddies",label:"Brain Buddies",desc:p("Kid-friendly characters for the parts of the brain at work."),
+      body:rows(D.buddy.map(x=>`${F(x,"name","b")}${F(x,"part","div",' class="muted"')}${stdsFor("buddy",x.code)}`))})];
+  const use=[
+    cat({id:"calm",n:calm.length,color:"#ffd37e",title:"Calm tools",label:"Calm tools",desc:p("Short videos, websites, apps and activities for calming down or resetting."),
+      body:calm.length?`<p class="muted">Pick a type:</p><div class="gol">${tally(calm,c=>c.fmt).map(([k,n])=>go("#strategies","calm.fmt="+k,plural(k,n),n)).join("")}</div>`+more("#strategies","See them by strategy"):rows([])}),
+    cat({id:"res",n:res.length,color:"#8fd3bd",title:"Slides, trainings and printables",label:"Slides, trainings and printables",desc:p("Ready-made lessons and trainings, plus games, printables and websites."),
+      body:res.length?`<p class="muted">Pick a type:</p><div class="gol">${tally(res,r=>r.type||"Resource").map(([k,n])=>go("#library","lib.type="+k,k==="Slides"?k:plural(k,n),n)).join("")}</div>`+more("#library","Search the whole library"):rows([])}),
+    cat({id:"books",n:books.length,color:"#dba9bd",title:"Books",label:"Books",desc:p("The big idea from each book, with training slides, websites and podcasts."),
+      body:rows(books.map(b=>`<b>${esc(b.title)}</b> <span class="muted">${esc(b.author)}</span>${F(b,"idea","div")}`))+more("#books","Open the bookshelf")}),
+    cat({id:"media",n:media.length,color:"#a9c8ea",title:"Movies and shows",label:"Movies and shows",desc:p("Scenes that show a skill in action, each with a question to ask afterward."),
+      body:media.length?`<p class="muted">Pick a group:</p><div class="gol">${tally(media,m=>m.age).map(([k,n])=>go("#media","media.age="+k,"For "+k.toLowerCase(),n)).join("")}${media.some(m=>m.best)?go("#media","media.best=1","\"Doing their best\" stories",media.filter(m=>m.best).length):""}</div>`+more("#media","See them all"):rows([])}),
+    cat({id:"talk",n:D.std.reduce((n,s)=>n+s.talk.length,0),color:"#f9a3af",title:"Ways to talk about it",label:"Ways to talk about it",desc:p("Words to use with kids, with staff and with yourself when things are hard."),
+      body:`<p class="muted">One to try for each area:</p>`+rows(D.comp.map(c=>{const s=D.std.find(x=>x.code[0]===c.code&&x.talk.length);return s?`<b>${esc(c.name)}</b>${F(s,"talk.0","div")}`:""}).filter(Boolean))+more("#talk","See every phrase")})];
+  return `<div class="intro" data-pe="v.intro"><h2>Tools for feelings, thinking skills and getting along</h2>
+    <p>Thrive Bank starts with Ohio's K-2 social-emotional learning (SEL) standards. Each one is matched to the thinking skills, calming strategies and basic needs behind it, and to lessons, videos, books and words you can use.</p>
+    <p class="muted">Open a category to see what's inside. The Viewing bar at the top narrows the tools to who they're for.</p>
+    <div class="btns">${allB()}</div></div>
+  <div class="cols" data-pe="v.cols"><section data-pe="v.teach"><h2>What it teaches</h2>${teach.join("")}</section>
+  <section data-pe="v.use"><h2>What you can use</h2>${use.join("")}</section></div>
+  <div class="hero" data-pe="v.hero">
     <div class="quote"><h3>${em("💛")}What if they're doing the best they can?</h3>
       <p>Brené Brown spent a chapter of <i>Rising Strong</i> on this question. Her husband Steve's answer: "my life is better when I assume that people are doing their best." Ross Greene says it for kids: <b>kids do well if they can.</b></p>
       <div class="btns"><a class="btn" href="#media-best">See it in movies and shows</a><a class="btn alt" href="#talk">Ways to talk about it</a></div></div>
     <div class="quote" style="border-left-color:var(--mint)"><h3>${em("🌱")}How this bank is built</h3>
       <p>The <b>Ohio SEL standards</b> come first. Each one shows the <b>executive functioning skills</b> it leans on, the <b>regulation strategies</b> that fit, the <b>Brain Buddies</b> at work, and the <b>human needs</b> that have to be met first. Then come your slides, trainings, books, games and media.</p>
       <div class="btns"><a class="btn" href="#crosswalk">Open the crosswalk</a><a class="btn alt" href="#library">Browse everything</a></div></div>
-  </div>
-  <h2>Ohio SEL Standards, K-2</h2>
+  </div>`;
+}
+
+function home(){
+  return `<h2>Ohio SEL Standards, K-2</h2>
   <p class="muted">Tap a standard to see what it covers, what to say to kids, and everything linked to it. The Viewing bar filters resources by who they're for.</p>
   <div class="grid">${D.comp.map(c=>`<div class="comp" ${key(c)}><div class="top" style="background:${c.color}">${c.code}. ${F(c,"name")}</div><ul>
     ${D.std.filter(s=>s.code[0]===c.code).map(s=>`<li><a href="#standard-${s.code}">${chip(s)}${F(s,"text")}</a></li>`).join("")}</ul></div>`).join("")}</div>`;
@@ -129,13 +188,18 @@ const search=(o,ph)=>`<input type="search" data-flt="${o}.q" placeholder="${ph}"
 function strategies(only){
   const f=FL.calm,list=D.calm.filter(c=>audOK(c)&&hitQ(c,f.q)&&(!f.fmt||c.fmt===f.fmt));
   const ss=only?D.strat.filter(s=>s.code===only):D.strat;
-  return `${only?`<a class="back" href="#strategies">All strategies</a>`:`<h2>${em("🌬️")}The 5 regulation strategies</h2><p class="muted">Every tool from your Emotion Regulation Strategy Library, under its main strategy. Check videos before students watch.</p>`}
-  <div class="filters" data-pe="v.flt">${search("calm","Search calm tools")}${sel("calm","fmt",uniq(D.calm.map(c=>c.fmt)).map(x=>[x,x]),"All formats")}${addB("calm","a calm tool",{strat:[only||"breath"],aud:["student","teacher"],fmt:"Website"})}</div>
-  ${ss.map(s=>{const mine=list.filter(c=>(c.strat||[])[0]===s.code),also=only?list.filter(c=>(c.strat||[]).slice(1).includes(s.code)):[],stds=D.std.filter(x=>x.strat.includes(s.code));
-    const show=only||f.q||f.fmt?mine:mine.slice(0,6);
-    return `<section class="sec" data-pe="v.s-${s.code}"><div class="card strat" data-pe="v.sc-${s.code}"><h2 style="border:0">${F(s,"name")}</h2>${F(s,"desc","p")}<div class="tags">${stds.map(x=>`<a class="tag std" href="#standard-${x.code}">${x.code}</a>`).join("")}</div></div>
-    <div class="grid" data-pe="v.sg-${s.code}">${listOr(show,calmCard,"No calm tools match this view yet.")}</div>
-    ${mine.length>show.length?`<p><a class="btn alt" href="#strategy-${s.code}">See all ${mine.length}</a></p>`:""}
+  const tools=(s,mine,show)=>`<div class="grid" data-pe="v.sg-${s.code}">${listOr(show,calmCard,"No calm tools match this view yet.")}</div>${mine.length>show.length?`<p><a class="btn" href="#strategy-${s.code}">See all ${mine.length}</a></p>`:""}`;
+  const stdsOf=s=>D.std.filter(x=>x.strat.includes(s.code)),mineOf=s=>list.filter(c=>(c.strat||[])[0]===s.code);
+  const flt=`<div class="filters" data-pe="v.flt">${search("calm","Search calm tools")}${sel("calm","fmt",uniq(D.calm.map(c=>c.fmt)).map(x=>[x,x]),"All formats")}${only?"":allB()}${addB("calm","a calm tool",{strat:[only||"breath"],aud:["student","teacher"],fmt:"Website"})}</div>`;
+  if(!only)return `<h2>${em("🌬️")}The 5 regulation strategies</h2><p>Ways to handle a big feeling, before it starts or while it's happening. Open one to see when it helps and the calm tools that go with it.</p><p class="muted">Tools come from the Emotion Regulation Strategy Library. Check videos before students watch.</p>
+  ${flt}<div data-pe="v.cats">${ss.map(s=>{const mine=mineOf(s),show=f.q||f.fmt?mine:mine.slice(0,6);
+    return cat({id:"s-"+s.code,h:"h3",n:mine.length,color:"var(--sun)",open:f.q&&mine.length,title:F(s,"name"),label:s.name,desc:F(s,"desc","p"),
+      meta:mine.length?tally(mine,c=>c.fmt).map(([k,n])=>n+" "+low(plural(k,n))).join(", "):"No calm tools match this view yet",
+      body:`${s.when?`<p><b>Good for:</b> ${F(s,"when")}</p>`:""}<h4>Standards it supports</h4><ul class="stdl two">${stdsOf(s).map(x=>`<li><a href="#standard-${x.code}">${chip(x)}<span>${esc(x.text)}</span></a></li>`).join("")}</ul><h4>Calm tools</h4>${tools(s,mine,show)}`})}).join("")}</div>`;
+  return `<a class="back" href="#strategies">All strategies</a>${flt}
+  ${ss.map(s=>{const mine=mineOf(s),also=list.filter(c=>(c.strat||[]).slice(1).includes(s.code));
+    return `<section class="sec" data-pe="v.s-${s.code}"><div class="card strat" data-pe="v.sc-${s.code}"><h2 style="border:0">${F(s,"name")}</h2>${F(s,"desc","p")}${s.when?`<p><b>Good for:</b> ${F(s,"when")}</p>`:""}<div class="tags">${stdTags(stdsOf(s).map(x=>x.code))}</div></div>
+    ${tools(s,mine,mine)}
     ${also.length?`<h3>Also fits this strategy</h3><div class="grid" data-pe="v.sa-${s.code}">${also.map(calmCard).join("")}</div>`:""}</section>`}).join("")}`;
 }
 
@@ -200,15 +264,16 @@ function aboutPage(){
 }
 
 /* ---------- which page ---------- */
-const PAGES={home,strategies:()=>strategies(),crosswalk,library,media:mediaPage,books:booksPage,talk:talkPage,about:aboutPage};
+const PAGES={start,home,strategies:()=>strategies(),crosswalk,library,media:mediaPage,books:booksPage,talk:talkPage,about:aboutPage};
 window.tbKey=()=>{
   let h=decodeURIComponent((location.hash||"").slice(1)).replace(/^\//,"").replace(/^standard\//,"standard-").split("?")[0];
   if(h==="media-best")return "media";
-  return !h||h==="standards"||!(PAGES[h]||/^standard-|^strategy-/.test(h))?"home":h;
+  return h==="standards"?"home":PAGES[h]||/^standard-|^strategy-/.test(h)?h:"start";
 };
 function route(){
   rebuild();const k=tbKey(),m=/^(standard|strategy)-(\w+)$/.exec(k);
   $("#view").innerHTML=m?(m[1]==="standard"?standardPage(m[2]):strategies(m[2])):PAGES[k]();
+  const all=$("[data-all]");if(all)allBtn(all);
   tbMast();
 }
 /* the header is fixed HTML, so her edits to it stay put; only highlights and shared names change */
@@ -220,6 +285,13 @@ function tbMast(){
 }
 let lastKey=tbKey();
 window.addEventListener("hashchange",()=>{if(location.hash==="#media-best")FL.media.best="1";closeBox();route();const k=tbKey();if(k!==lastKey){lastKey=k;window.scrollTo(0,0)}});
+
+/* ---------- categories: tap the button, or anywhere on the row ---------- */
+document.addEventListener("click",e=>{
+  const all=e.target.closest("[data-all]");if(all){const on=all.dataset.all==="1";topCats().forEach(c=>setCat(c,on));return}
+  const go=e.target.closest("[data-set]");if(go){const [k,v]=go.dataset.set.split("="),[o,f]=k.split(".");for(const x in FL[o])FL[o][x]="";FL[o][f]=v;return}
+  const hd=e.target.closest(".cathd");if(hd&&!e.target.closest("a")&&!String(getSelection()||""))setCat(hd.parentElement,!hd.parentElement.classList.contains("open"));
+});
 
 /* ---------- filters ---------- */
 document.addEventListener("click",e=>{
@@ -307,7 +379,7 @@ document.addEventListener("click",e=>{
   else if(a==="back")PageEditor.change(s=>put(s,id,"gone",false));
   else if(a==="dot"){const l=b.dataset.l,c=b.dataset.c,v=BY[id][l]||[],sc=$(".scroll"),y=sc.scrollTop,x=sc.scrollLeft;PageEditor.change(s=>put(s,id,l,v.includes(c)?v.filter(z=>z!==c):v.concat(c)));const n=$(".scroll");n.scrollTop=y;n.scrollLeft=x}
   else if(a==="add"){const list=b.dataset.list,nid=list+"-n"+Date.now().toString(36),base={res:{title:"New resource",type:"Website"},book:{title:"New book",author:"Author"},media:{title:"New movie or show",kind:"Movie"},calm:{title:"New calm tool"}}[list];
-    closeBox();for(const o of ["lib","calm","media"])for(const k in FL[o])FL[o][k]="";
+    closeBox();if(list==="calm"){const p=JSON.parse(b.dataset.pre||"{}");OPEN["s-"+(p.strat||["breath"])[0]]=true}for(const o of ["lib","calm","media"])for(const k in FL[o])FL[o][k]="";
     PageEditor.change(s=>{s.bank=s.bank||{};s.bank.items=s.bank.items||{};s.bank.items[nid]=Object.assign({isNew:true,list},base,JSON.parse(b.dataset.pre||"{}"),aud==="all"?{}:{aud:[aud]})});
     openBox(nid);const t=box.querySelector("input");if(t){t.focus();t.select()}}
 });
