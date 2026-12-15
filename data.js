@@ -38,7 +38,7 @@ const STANDARDS = [
   { id: "B1", text: "Regulate emotions & behaviors by using thinking strategies that are consistent with brain development",
     k2: ["Describe verbal & nonverbal ways to express emotions in different settings", "Identify personal behaviors or reactions when experiencing basic emotions", "Identify & begin to use strategies to regulate emotions & manage behaviors"],
     ef: ["EC","RI","ST","FL"], strat: ["fwd","breath","shift","reframe","meta"], buddy: ["alarm","boss","engine","body"], needs: ["regulation","safety","rest"],
-    talk: ["Your Alarm is ringing. Let's help your body feel safe first.", "Calm, then connect, then think.", "Which calm tool does your body want right now?"] },
+    talk: ["Your amygdala (the Alarm) is ringing. Let's help your body feel safe first.", "Calm, then connect, then think.", "Which calm tool does your body want right now?"] },
   { id: "B2", text: "Set, monitor, adapt & evaluate goals to achieve success in school & life",
     k2: ["Identify goals for classroom behavior and academic success", "Identify how adults and peers can help with a goal", "Discuss obstacles that can get in the way of reaching a goal and ideas for handling those obstacles", "Describe what action steps can be taken to reach a short-term goal"],
     ef: ["PP","OR","TM","GP","TI","MC"], strat: ["fwd"], buddy: ["boss","checker","spark"], needs: ["competence","autonomy"],
@@ -74,7 +74,7 @@ const STANDARDS = [
   { id: "D3", text: "Demonstrate the ability to prevent, manage and resolve interpersonal conflicts in constructive ways",
     k2: ["Identify common conflicts and describe possible causes", "Recognize that there are various ways to solve conflicts and utilize these techniques to practice solving problems", "Apply listening and attention skills to identify the feelings and perspectives of others"],
     ef: ["EC","FL","RI","ST","MC"], strat: ["meta","reframe","breath"], buddy: ["alarm","boss","friend"], needs: ["connection","regulation"],
-    talk: ["Listening ears AND listening heart.", "They weren't trying to ruin your day. Maybe their Alarm was ringing too.", "Calm first. Then we'll figure out the problem together.", "What's a solution that works for BOTH of you?"] },
+    talk: ["Listening ears AND listening heart.", "They weren't trying to ruin your day. Maybe their amygdala (the Alarm) was ringing too.", "Calm first. Then we'll figure out the problem together.", "What's a solution that works for BOTH of you?"] },
   { id: "E1", text: "Develop, implement and model effective decision and critical thinking skills",
     k2: ["Identify a problem or needed decision and recognize that there may be multiple responses", "Identify strategies to solve a problem"],
     ef: ["PP","FL","MC","WM"], strat: ["fwd","reframe"], buddy: ["boss","checker"], needs: ["autonomy","competence"],
@@ -116,16 +116,17 @@ const STRATEGIES = [
   { id: "meta", name: "Meta-Moment", when: "The moment right before yelling, grabbing or shutting down. Adults too.", desc: "Pause between feeling and reacting: notice, breathe, picture your best self, then choose (Brackett, RULER)." }
 ];
 
+/* Always shown as the brain part first, with the buddy name beside it: Amygdala (The Alarm) */
 const BUDDIES = [
-  { id: "boss", name: "The Boss", part: "Prefrontal Cortex" },
-  { id: "checker", name: "The Checker", part: "Anterior Cingulate Cortex" },
-  { id: "alarm", name: "The Alarm", part: "Amygdala" },
-  { id: "body", name: "The Body Detective", part: "Insula" },
-  { id: "memory", name: "The Memory Keeper", part: "Hippocampus" },
-  { id: "engine", name: "The Engine", part: "Hypothalamus + Brainstem" },
-  { id: "spark", name: "The Spark", part: "Reward System" },
-  { id: "friend", name: "The Friend Finder", part: "Social Brain" },
-  { id: "dream", name: "The Daydreamer", part: "Default Mode Network" }
+  { id: "boss", name: "The Boss", part: "Prefrontal Cortex", desc: "Plans ahead, makes choices, and helps me stop and think." },
+  { id: "checker", name: "The Checker", part: "Anterior Cingulate Cortex", desc: "Notices mistakes and mix-ups so I can fix them or try another way." },
+  { id: "alarm", name: "The Alarm", part: "Amygdala", desc: "Watches for danger and sets off big feelings fast." },
+  { id: "body", name: "The Body Detective", part: "Insula", desc: "Notices signals inside my body, like hunger, a tight tummy or a racing heart." },
+  { id: "memory", name: "The Memory Keeper", part: "Hippocampus", desc: "Saves what happened and brings it back when I need it." },
+  { id: "engine", name: "The Engine", part: "Hypothalamus + Brainstem", desc: "Runs the basics: breathing, heartbeat, hunger, sleep and energy." },
+  { id: "spark", name: "The Spark", part: "Reward System", desc: "Makes things feel good, so I want to start and try again." },
+  { id: "friend", name: "The Friend Finder", part: "Social Brain", desc: "Helps me read faces and voices and guess what others think and feel." },
+  { id: "dream", name: "The Daydreamer", part: "Default Mode Network", desc: "Turns on when my mind wanders, imagines, or thinks about me and my life." }
 ];
 
 const NEEDS = [
@@ -147,6 +148,37 @@ const AUDIENCES = [
   { id: "nd", name: "Neurodivergent", icon: "🧩" }
 ];
 
+/* ---------- What each big group is, in plain words. Used on Home, Crosswalk, standard pages and Manage ---------- */
+const KINDS = {
+  std: { name: "Ohio SEL standards", unit: "standards", color: "#f9a3af", desc: "What Ohio says K-2 students should learn about feelings, goals, friendships and choices. They're sorted into 5 areas, A to E. Everything else here connects to these." },
+  strat: { name: "Regulation strategies", unit: "strategies", color: "#ffd37e", desc: "What to do with a big feeling. Five ways to calm down or stay steady, each with calm tools to practice it." },
+  ef: { name: "Executive functioning skills", unit: "skills", color: "#8fd3bd", desc: "The thinking skills behind getting things done: starting, planning, waiting, remembering and finishing." },
+  needs: { name: "Human needs", unit: "needs", color: "#a9cdd3", desc: "What has to be in place first. It's hard to learn a skill when you don't feel safe, rested or connected." },
+  buddy: { name: "Parts of the brain", aside: "Brain Buddies", unit: "brain parts", color: "#c9b8ea", desc: "Which part of the brain is doing the work. Each one has a kid-friendly buddy name beside it." }
+};
+
+/* ---------- What goes in each of the library groups (My group on the Manage page) ---------- */
+const GROUPS = {
+  "A Little SPOT": "Things that go with Diane Alber's A Little SPOT books.",
+  "Changes and new situations": "New teachers, new schools, field trips, saying goodbye, and flexible thinking when plans change.",
+  "Check these": "Things that may not belong here, or that need a closer look before they're tagged.",
+  "Counseling (clinical)": "Therapy-style worksheets and workbooks (CBT, DBT, ACT) for counselors and clinicians.",
+  "Emotions": "Naming feelings: check-ins, feelings charts, matching games and mood meters.",
+  "Friendship and social skills": "Making and keeping friends, conversations, personal space and good sportsmanship.",
+  "Growth mindset and goals": "Not giving up, learning from mistakes, setting goals, planning and getting organized.",
+  "Inside Out": "Activities and posters that use the Inside Out characters.",
+  "Kindness, respect and gratitude": "Bucket filling, compliments, kindness challenges, respect and being thankful.",
+  "Lessons and references": "Whole units, SEL overviews, book lists and things for adults to read.",
+  "Mind & Heart": "Lessons and family guides from the Mind & Heart curriculum.",
+  "Morning meeting and getting to know you": "Icebreakers, Would You Rather, This or That, and All About Me pages.",
+  "PATHS": "Lessons and pieces from the PATHS curriculum, by unit.",
+  "Problem solving and conflict": "Working out disagreements, apologizing, and thinking through choices.",
+  "Safety and behavior reflection": "Safety plans, rules and expectations, and looking back at what happened.",
+  "Self-esteem": "Confidence, affirmations, and knowing what's good about you.",
+  "Self-regulation and coping": "Calming down: breathing, coping skills, calm corners, anger and worry.",
+  "Support guides and classroom visuals": "IEP and 504 guides for families, behavior tools for staff, and picture supports."
+};
+
 /* ---------- RESOURCES (slides, sites, printables, tools) ---------- */
 const RESOURCES = [
   { title: "K-2 Social Emotional Standards", type: "Slides", url: "https://www.canva.com/d/mowQdC0C_LlYCz_", aud: ["teacher"], std: ["*"], note: "Your Canva overview + one page per competency (Ohio K-2)." },
@@ -155,7 +187,7 @@ const RESOURCES = [
   { title: "Social Emotional Learning – PreK-2, 6-12 & All Grades", type: "Slides", url: "https://www.canva.com/d/AXwmvjAFmjJDwIr", aud: ["teacher","parent"], std: ["*"], note: "Your SEL resource collection deck." },
   { title: "SEL 3-5", type: "Slides", url: "https://www.canva.com/d/uq4rrNcamWBwega", aud: ["teacher"], std: ["*"], note: "Grades 3-5 SEL resource deck." },
   { title: "The Regulated Brain (grown-up version)", type: "Training", url: "https://www.canva.com/d/yYah6oev3cCX33o", aud: ["teacher","parent","adult"], std: ["A1","B1","B3","C1","D3","E4"], ef: ["EC","ST","RI"], strat: ["breath","meta"], note: "Brain parts, flipped lid → calm brain, stress cycle." },
-  { title: "Relaxed & Regulated: Kids' Edition", type: "Slides", url: "https://www.canva.com/d/plAdZ8SVn0hi4xc", aud: ["student","parent"], std: ["A1","B1","B3","C1","C4","D3"], ef: ["EC","RI","GP"], strat: ["breath","reframe"], note: "Meet the Brain Buddies, with Bluey/Pixar examples on every page." },
+  { title: "Relaxed & Regulated: Kids' Edition", type: "Slides", url: "https://www.canva.com/d/plAdZ8SVn0hi4xc", aud: ["student","parent"], std: ["A1","B1","B3","C1","C4","D3"], ef: ["EC","RI","GP"], strat: ["breath","reframe"], note: "Meet the parts of the brain (the Brain Buddies), with Bluey/Pixar examples on every page." },
   { title: "Brain Games", type: "Game", url: "https://cap136.github.io/brain-games/", aud: ["student","adult","teacher"], std: ["A1","B1","C1","C4"], strat: ["meta"], note: "Interactive games built from The Regulated Brain (grown-up + kids versions)." },
   { title: "PATHS Extended", type: "Game", url: "https://cap136.github.io/paths-extended/", aud: ["student","teacher"], std: ["A1","B1","C1","D1","D3","E1"], note: "Games, whole-class activities & worksheets for PATHS Units 1-10." },
   { title: "made4u adapted worksheets", type: "Printable", url: "https://cap136.github.io/made4u/", aud: ["teacher","nd"], std: ["A2","B2"], note: "Same activity printed at different levels with worksheet profiles." },

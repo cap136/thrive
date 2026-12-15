@@ -25,6 +25,8 @@ const VIEWS={all:["Everything",()=>true],on:["On the site",x=>x.on],off:["Hidden
 function inView(x,v){if(VIEWS[v])return VIEWS[v][1](x);const [k,c]=[v.slice(0,v.indexOf(":")),v.slice(v.indexOf(":")+1)];
   return k==="area"?letter(x).includes(c):k==="std"?x.std.includes(c)||x.std.includes("*"):k==="strat"?x.strat.includes(c):k==="grp"?x.grp===c:false}
 const viewName=v=>{if(VIEWS[v])return VIEWS[v][0];const i=v.indexOf(":"),k=v.slice(0,i),c=v.slice(i+1);return k==="area"?get("comp",c).name:k==="std"?c+" "+get("std",c).text:k==="strat"?get("strat",c).name:c};
+/* one line under the heading that says what this area, strategy or group is */
+const viewDesc=v=>{const i=v.indexOf(":"),k=v.slice(0,i),c=v.slice(i+1);return k==="area"?get("comp",c).desc:k==="strat"?get("strat",c).desc:k==="grp"?GROUPS[c]||"":k==="std"?(get("comp",c[0]).name+": "+(get("std",c).k2||[]).join("; ")):v==="uns"?"Nothing has been picked for these yet: no standard, strategy or group.":v==="pick"?"Good ones to look at first when you're choosing what to show.":""};
 const groups=a=>[...new Set(a.map(x=>x.grp).filter(Boolean).concat(madeGroups))].sort((x,y)=>x.localeCompare(y));
 let madeGroups=[];
 const priv=u=>privUrl(u);
@@ -96,7 +98,7 @@ function managePage(){
   if(ST.needPin())return `<div class="card mg-lock"><h2>Manage resources</h2><p>This page is for the site's owner. Type the Editor PIN to open it.</p><div class="btns"><button type="button" class="btn mg-b" data-pin="1">Type the PIN</button></div></div>`;
   if(!loaded){if(!err)setTimeout(load,0);return `<h2>Manage resources</h2><div class="empty">${err?esc(err)+' <button type="button" class="btn mg-b" data-again="1">Try again</button>':"Loading your full list..."}</div>`}
   const all=everything(),cnt=v=>all.filter(x=>inView(x,v)).length;
-  const s=(v,n,drop)=>`<button type="button" class="mg-v${V.view===v?" on":""}" data-v="${esc(v)}"${drop?` data-drop="${esc(v)}"`:""}${V.view===v?' aria-current="true"':""}><span>${esc(n)}</span><b>${cnt(v)}</b></button>`;
+  const s=(v,n,drop)=>`<button type="button" class="mg-v${V.view===v?" on":""}" data-v="${esc(v)}"${drop?` data-drop="${esc(v)}"`:""}${V.view===v?' aria-current="true"':""}${viewDesc(v)?` title="${esc(viewDesc(v))}"`:""}><span>${esc(n)}</span><b>${cnt(v)}</b></button>`;
   const gs=groups(all),types=uniq(all.map(x=>x.type)),srcs=uniq(all.map(x=>x.src));
   const words=V.q.toLowerCase().split(/\s+/).filter(Boolean);
   let its=all.filter(x=>inView(x,V.view)&&(!V.src||x.src===V.src)&&(!V.type||x.type===V.type)&&(!words.length||words.every(w=>(x.title+" "+x.note+" "+x.grp+" "+x.type+" "+x.src+" "+x.guess).toLowerCase().includes(w))));
@@ -116,7 +118,7 @@ function managePage(){
     <h3>My groups</h3>${gs.map(g=>s("grp:"+g,g,1)).join("")||'<p class="muted">None yet.</p>'}
     <button type="button" class="mg-v mg-newg" data-newg="1">New group</button>${V.view.startsWith("grp:")?`<button type="button" class="mg-v mg-newg" data-reng="1">Rename this group</button>`:""}
   </div></nav>
-  <div class="mg-list"><h3 class="mg-h">${esc(viewName(V.view))}</h3>
+  <div class="mg-list"><h3 class="mg-h">${esc(viewName(V.view))}</h3>${viewDesc(V.view)?`<p class="muted mg-vd">${esc(viewDesc(V.view))}</p>`:""}
     <div class="filters"><input type="search" id="mgq" placeholder="Search everything" aria-label="Search everything" value="${esc(V.q)}"><select data-mf="src" aria-label="Where it is">${O(srcs,V.src,"Anywhere")}</select><select data-mf="type" aria-label="Type">${O(types,V.type,"All types")}</select><select data-mf="sort" aria-label="Order"><option value="new"${V.sort==="new"?" selected":""}>Newest first</option><option value="az"${V.sort==="az"?" selected":""}>A to Z</option><option value="on"${V.sort==="on"?" selected":""}>On the site first</option></select></div>
     <div class="mg-bulk${sel.length?" act":""}"><label class="ck"><input type="checkbox" data-all1="1"${its.length&&its.every(x=>SEL.has(x.id))?" checked":""}${its.length?"":" disabled"}>Select all ${its.length}</label>
     ${sel.length?`<b>${sel.length} selected</b><button type="button" class="chip" data-bk="on">Show on site</button><button type="button" class="chip" data-bk="off">Hide</button>${ms('data-bm="std"',"Standards",stdOpts(),having("std",stdOpts()))}${ms('data-bm="strat"',"Strategies",optsFor("strat"),having("strat",optsFor("strat")))}${ms('data-bm="aud"',"Who it's for",optsFor("aud"),having("aud",optsFor("aud")))}<select data-bg="1" aria-label="Put in a group"><option value="">Put in a group</option>${gs.map(g=>`<option value="g:${esc(g)}">${esc(g)}</option>`).join("")}<option value="none">No group</option></select><button type="button" class="chip" data-bk="del">Delete</button><button type="button" class="chip" data-bk="clear">Clear</button>`:""}</div>
