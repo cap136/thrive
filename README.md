@@ -1,2 +1,14 @@
-# thrive
-Thrive Bank: Ohio SEL standards, executive functioning, calm tools, books and media
+# Thrive Bank
+
+A resource bank for social-emotional learning, built on the Ohio K-2 SEL standards.
+
+Live site: https://cap136.github.io/thrive/
+
+- `data.js`: starting content (standards, skills, strategies, resources, books, media)
+- `calm.js`: calm tools, copied from the Emotion Regulation Strategy Library sheet on Dec 15, 2026
+- `app.js`: the pages, filters, Details and tags box, and printing
+- `editor.js` + `editor.css`: Edit page, the same page editor as Staff Training
+- `store.js`: where edits are kept. On GitHub that is the **Thrive Bank - Page Edits** Google Sheet (link in `SHEET` at the top)
+- `apps-script/Code.gs`: the script inside that sheet
+
+Edits made on the site win over what is in `data.js` and `calm.js`. Saving needs the Editor PIN from the sheet's Settings tab, typed once on each device. Anyone can view.
