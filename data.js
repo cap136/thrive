@@ -157,6 +157,27 @@ const KINDS = {
   buddy: { name: "Parts of the brain", aside: "Brain Buddies", unit: "brain parts", color: "#c9b8ea", desc: "Which part of the brain is doing the work. Each one has a kid-friendly buddy name beside it." }
 };
 
+/* ---------- Suggested building order for the executive functioning skills (the Building order page) ----------
+   Starts from the order in Dawson and Guare's list. Emotional Control is moved up one, to sit before Working Memory. */
+const BUILD = [
+  { name: "The base", color: "#f9a3af", desc: "Stopping, calming and remembering. The other skills lean on these three.", steps: [
+    { ef: "RI", on: "This is the base. Every other skill needs a pause first.", try: "Red Light, Green Light, Simon Says, and taking turns.", next: "They can stop with one reminder most of the time." },
+    { ef: "EC", on: "Pausing gives kids a moment to notice the feeling.", try: "Naming feelings, and practicing calm tools while everyone is already calm.", next: "They can name a feeling and pick a calm tool with a little help." },
+    { ef: "WM", on: "It's easier to hold on to steps when you're calm.", try: "Saying directions back, memory games, and songs that add on.", next: "They can follow a two-step direction without hearing it again." } ] },
+  { name: "Built on the base", color: "#ffd37e", desc: "Switching, sticking with it and getting started. These use the first three together.", steps: [
+    { ef: "FL", on: "Kids have to stop Plan A and remember Plan B.", try: "Plan A and Plan B stories, changing one rule in a game, and finding two ways to solve a problem.", next: "They can try a Plan B when someone prompts them." },
+    { ef: "SA", on: "Kids have to ignore distractions and remember what they're doing.", try: "Listening games, and short work times that grow a minute at a time.", next: "They can stay with a short task until it's done or the timer ends." },
+    { ef: "TI", on: "Kids have to stop the fun thing, handle the \"ugh\" feeling, and remember the first step.", try: "First-step cards, a countdown to start, and starting together.", next: "They can start a task they know soon after being asked." } ] },
+  { name: "Grown-ups help with these for now", color: "#a9cdd3", help: true, desc: "Most K-2 students still need an adult to set these up. Use the supports now, and teach the skills more directly in about grades 3 to 5.", steps: [
+    { ef: "PP", try: "First/then boards and picture schedules." },
+    { ef: "OR", try: "Labeled bins, and a photo of what \"cleaned up\" looks like." },
+    { ef: "TM", try: "Visual timers, and guessing how long something will take." },
+    { ef: "GP", try: "One small goal at a time, with a way to see progress." } ] },
+  { name: "All along the way", color: "#c9b8ea", help: true, desc: "These grow alongside every other skill, so they don't need their own turn.", steps: [
+    { ef: "MC", try: "End a lesson with \"What helped?\" or \"What could we try next time?\"" },
+    { ef: "ST", try: "Practice small changes and surprises while everyone is calm. This goes well with Emotional Control." } ] }
+];
+
 /* ---------- What goes in each of the library groups (My group on the Manage page) ---------- */
 const GROUPS = {
   "A Little SPOT": "Things that go with Diane Alber's A Little SPOT books.",

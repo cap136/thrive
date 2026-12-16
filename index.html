@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A resource bank for social-emotional learning, built on the Ohio K-2 SEL standards. Each standard links to executive functioning skills, five regulation strategies, calm tools, books, movies and shows, and phrases to say to kids. Filter by student, teacher, parent, adult, women or neurodivergent. The owner can edit it right on the page. Teal header, cream background, color-coded standards.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="editor.css?v=6">
+<link rel="stylesheet" href="editor.css?v=7">
 <style>
 :root{color-scheme:light;--ink:#003a42;--ink2:#416f78;--bg:#fbf7ef;--card:#fff;--mist:#deeff1;--sun:#ffd37e;--rose:#f86b7f;--plum:#86294e;--mint:#55b499;--line:#e6e0d4}
 *{box-sizing:border-box}
@@ -123,7 +123,8 @@ table.x th{font-size:.7rem;padding:5px 3px}
 .cathd{display:flex;align-items:stretch;cursor:pointer}.cathd:hover .cato{background:var(--mist)}
 .catn{flex:0 0 82px;display:flex;flex-direction:column;gap:1px;padding:6px 3px;text-align:center;align-items:center;justify-content:center;font:600 1.45rem Oswald,sans-serif;color:#13292d}
 .catt{flex:1;min-width:0;padding:11px 4px 11px 14px}.catt h3,.catt h4{margin:0;font-size:1.2rem;line-height:1.3}.catt p{margin:2px 0 0;font-size:.95rem;line-height:1.4}.catm{margin-top:3px}
-.catn b{font-weight:600;line-height:1.15}.catn span{font:700 .78rem/1.2 Lato,system-ui,sans-serif}.cati{margin-top:6px;font-size:.92rem;line-height:1.55}.aside{font-weight:400;opacity:.85}h2 .aside,h3 .aside,h4 .aside{font-size:.82em}.nw{display:block;margin:2px 0}.sq{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;font:600 .78rem Oswald,sans-serif;color:#13292d}.secp{margin:-4px 0 10px}.compd{margin:0;padding:12px 16px 2px}.pand{margin:0 0 6px;font-size:.9rem}.mg-vd{margin:-4px 0 10px}
+.catn b{font-weight:600;line-height:1.15}.catn span{font:700 .78rem/1.2 Lato,system-ui,sans-serif}.cati{margin-top:6px;font-size:.92rem;line-height:1.55}.aside{font-weight:400;opacity:.85}h2 .aside,h3 .aside,h4 .aside{font-size:.82em}.nw{display:block;margin:2px 0}.sq{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;font:600 .78rem Oswald,sans-serif;color:#13292d}.bpic{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:12px;margin:14px 0}.bstack{display:grid;gap:8px}.blayer{background:color-mix(in srgb,var(--c) 28%,#fff);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}.blab{font-weight:700;margin-bottom:7px}.bblocks{display:flex;gap:8px;flex-wrap:wrap}.bblock{flex:1 1 140px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:8px 10px;border:0;border-radius:10px;background:var(--c);color:#13292d;font:700 .95rem/1.25 Lato,system-ui,sans-serif;cursor:pointer}.bblock:hover{outline:2px solid var(--ink)}.bblock b,.bnum{font-family:Oswald,sans-serif;font-weight:600;font-size:1.3rem}.blayer.side .bblocks{flex:1;flex-direction:column}.blayer.side .bblock{flex:1 1 52px}.bth{border-left:8px solid var(--c);padding-left:10px}.bstep{border-left:6px solid var(--c)}.bstep h4{margin:0 0 6px;font-size:1.12rem}.bstep p{margin:5px 0}.bstep:focus{outline:2px solid var(--ink2)}.bnum{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;background:var(--c);color:#13292d;margin-right:9px}.bres{margin:7px 0;overflow-wrap:anywhere}@media(max-width:720px){.bpic{grid-template-columns:minmax(0,1fr)}.blayer.side{order:-1}.blayer.side .bblocks{flex-direction:row}.blayer.side .bblock{flex:1 1 140px}}
+.secp{margin:-4px 0 10px}.compd{margin:0;padding:12px 16px 2px}.pand{margin:0 0 6px;font-size:.9rem}.mg-vd{margin:-4px 0 10px}
 .cato{flex:none;align-self:center;margin:0 12px 0 8px;display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:6px 11px;border:1.5px solid var(--ink2);border-radius:10px;background:#fff;color:var(--ink);font:700 .85rem Lato,system-ui,sans-serif;cursor:pointer}
 .cato svg{width:14px;height:14px}.cat.open>.cathd .cato svg{transform:rotate(180deg)}
 .catbd{padding:12px 16px 16px;border-top:1px solid var(--line)}.catbd[hidden]{display:none}.catbd>h4{margin:14px 0 6px}.catbd>p:first-child{margin-top:0}
@@ -164,18 +165,18 @@ body.mg .viewbar,body.mg #printb,body.mg #emob,body.mg .pe-toggle{display:none}b
 <body>
 <header class="mast">
   <div class="brand"><h1>Thrive <span>Bank</span></h1><small>Ohio SEL standards, executive functioning, and what humans need to thrive</small></div>
-  <nav class="tabs" aria-label="Pages"><a href="#start" data-k="start">Home</a><a href="#standards" data-k="home">Standards</a><a href="#strategies" data-k="strategies">Strategies</a><a href="#crosswalk" data-k="crosswalk">Crosswalk</a><a href="#library" data-k="library">Library</a><a href="#media" data-k="media">Media</a><a href="#books" data-k="books">Books</a><a href="#talk" data-k="talk">Ways to talk</a><a href="#about" data-k="about">About</a></nav>
+  <nav class="tabs" aria-label="Pages"><a href="#start" data-k="start">Home</a><a href="#standards" data-k="home">Standards</a><a href="#strategies" data-k="strategies">Strategies</a><a href="#order" data-k="order">Building order</a><a href="#crosswalk" data-k="crosswalk">Crosswalk</a><a href="#library" data-k="library">Library</a><a href="#media" data-k="media">Media</a><a href="#books" data-k="books">Books</a><a href="#talk" data-k="talk">Ways to talk</a><a href="#about" data-k="about">About</a></nav>
   <div class="viewbar"><b>Viewing:</b><button type="button" class="chip" data-aud="all">Everyone</button><button type="button" class="chip" data-aud="student">Student tools</button><button type="button" class="chip" data-aud="teacher">Teacher &amp; staff tools</button><button type="button" class="chip" data-aud="parent">Parents &amp; caregivers</button><button type="button" class="chip" data-aud="adult">Adults (for yourself)</button><button type="button" class="chip" data-aud="women">Women</button><button type="button" class="chip" data-aud="nd">Neurodivergent</button></div>
 </header>
 <div class="crumbs" id="crumbs"><button type="button" id="printb">Print this page</button><button type="button" id="emob" aria-pressed="false">Emojis: off</button><span class="note" id="note" role="status"></span><a class="mgb" id="mgb" href="#manage" hidden>Manage</a></div>
 <main><div id="view"></div></main>
 <footer>Built by Caitlin Phillips, M.Ed., BCBA. Standards: Ohio K-12 SEL Standards (2019), K-2 band. <a href="#manage">Owner</a></footer>
-<script src="data.js?v=6"></script>
-<script src="calm.js?v=6"></script>
-<script src="store.js?v=6"></script>
-<script src="app.js?v=6"></script>
-<script src="manage.js?v=6"></script>
-<script src="editor.js?v=6"></script>
+<script src="data.js?v=7"></script>
+<script src="calm.js?v=7"></script>
+<script src="store.js?v=7"></script>
+<script src="app.js?v=7"></script>
+<script src="manage.js?v=7"></script>
+<script src="editor.js?v=7"></script>
 <script>route()</script>
 </body>
 </html>

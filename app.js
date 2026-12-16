@@ -126,7 +126,7 @@ function start(){
     kind("strat",names("strat"),
       rows(D.strat.map(s=>{const n=calm.filter(t=>t.strat[0]===s.code).length;return `${F(s,"name","b")}${F(s,"desc","div")}<div class="btns"><a class="btn alt" href="#strategy-${s.code}">See ${n} calm tool${n===1?"":"s"}</a></div>`}))),
     kind("ef",names("ef"),
-      rows(D.ef.map(x=>`${F(x,"name","b")}${F(x,"kid","div",' class="kid"')}${stdsFor("ef",x.code)}`))+more("#crosswalk","See them side by side")),
+      rows(D.ef.map(x=>`${F(x,"name","b")}${F(x,"kid","div",' class="kid"')}${stdsFor("ef",x.code)}`))+`<div class="btns"><a class="btn" href="#order">See a suggested building order</a><a class="btn alt" href="#crosswalk">See them side by side</a></div>`),
     kind("needs",names("needs"),
       rows(D.needs.map(x=>`${F(x,"name","b")}${F(x,"desc","div")}${stdsFor("needs",x.code)}`))),
     kind("buddy",D.buddy.map(x=>`<span class="nw">${esc(x.part)} <span class="aside">(${esc(x.name)})</span></span>`).join(""),
@@ -229,12 +229,31 @@ function crosswalk(){
   return `<h2>Crosswalk: standards and ${names[m].toLowerCase()}${m==="buddy"?` <span class="aside">(Brain Buddies)</span>`:""}</h2>
   <p>${esc(KINDS[m].desc)} A dot means the standard uses it.</p>
   <div class="filters" data-pe="v.flt">${Object.keys(names).map(k=>`<button type="button" class="chip ${m===k?"on":""}" data-mode="${k}">${names[k]}${k==="buddy"?" (Brain Buddies)":""}</button>`).join("")}</div>
-  <p class="muted tip">${m==="ef"?"The 12 executive skills from Dawson and Guare, Smart but Scattered.":m==="buddy"?"From the Relaxed & Regulated deck. Calm, connect, then think. Each brain part is explained under the table.":"Each column is explained under the table."}</p>
+  <p class="muted tip">${m==="ef"?"The 12 executive skills from Dawson and Guare, Smart but Scattered. <a href=\"#order\">See a suggested building order</a>.":m==="buddy"?"From the Relaxed & Regulated deck. Calm, connect, then think. Each brain part is explained under the table.":"Each column is explained under the table."}</p>
   <div class="scroll" tabindex="0"><table class="x"><thead><tr><th>Standard</th>${cols.map(c=>brain(c,"th",c.kid?` title="${esc(c.kid)}"`:"")).join("")}</tr></thead><tbody>
   ${D.std.map(s=>`<tr><td class="l"><a href="#standard-${s.code}">${chip(s)}</a> <span class="muted">${esc(s.text)}</span></td>${cols.map(c=>{const on=(s[m]||[]).includes(c.code);return `<td class="dotc" data-tb="dot" data-id="${s.id}" data-l="${m}" data-c="${c.code}" aria-label="${esc(s.code+" "+(c.part?c.part+" ("+c.name+")":c.name)+": "+(on?"yes":"no"))}">${on?`<span class="dot" style="background:${compOf(s).color}"></span>`:""}</td>`}).join("")}</tr>`).join("")}
   <tr><td class="l"><b>How many standards use it</b></td>${cols.map(c=>`<td><b>${D.std.filter(s=>(s[m]||[]).includes(c.code)).length}</b></td>`).join("")}</tr></tbody></table></div>
   <div class="grid" style="margin-top:14px">${cols.map(c=>`<div class="card" ${key(c)}>${brain(c,"b")}<br>${F(c,c.desc?"desc":c.kid?"kid":"part","span",' class="muted"')}</div>`).join("")}</div>`;
 }
+
+/* the skills as blocks that stack, then a card for each one with matching resources */
+function order(){
+  let n=0;const tiers=BUILD.map(t=>({...t,steps:t.steps.map(s=>({...s,x:get("ef",s.ef),n:t.help?0:++n}))}));
+  const block=s=>`<button type="button" class="bblock" data-jump="${s.ef}">${s.n?`<b>${s.n}</b>`:""}<span>${esc(s.x.name)}</span></button>`;
+  const layer=(t,c="")=>`<div class="blayer ${c}" style="--c:${t.color}"><div class="blab">${esc(t.name)}</div><div class="bblocks">${t.steps.map(block).join("")}</div></div>`;
+  const found=c=>[...D.res,...D.book,...D.calm].filter(r=>audOK(r)&&(r.ef||[]).includes(c));
+  const uses=c=>{const its=found(c),top=its.filter(r=>link(r.url||r.training||r.web)).sort((a,b)=>a.ef.length-b.ef.length).slice(0,3);
+    return its.length?`<div class="bres"><b>Resources that fit:</b> ${top.map(r=>`<a href="${esc(link(r.url||r.training||r.web))}" target="_blank" rel="noopener">${esc(r.title)}</a>`).join(", ")}</div><div class="btns"><a class="btn alt" href="#library" data-set="lib.ef=${c}">${its.length===1?"See it in the library":`See all ${its.length} in the library`}</a></div>`:`<p class="muted">No resources for this view yet.</p>`};
+  return `<h2>Executive functioning skills: a suggested building order</h2>
+  <p>Skills stack like blocks, so each one is easier when the ones under it are stronger. This is a suggestion for K-2, not a rule. If a student needs a skill that's higher up, start there, at the level they're at now.</p>
+  <p class="muted">Read the picture from the bottom up. Tap a block to jump to that skill.</p>
+  <div class="bpic" data-pe="v.bpic"><div class="bstack">${[tiers[2],tiers[1],tiers[0]].map(t=>layer(t)).join("")}</div>${layer(tiers[3],"side")}</div>
+  <div class="card" data-pe="v.bpace"><b>How long to spend:</b> about 3 weeks on each numbered skill, with a review week after every two. Keep practicing the earlier ones as you add new ones.</div>
+  ${tiers.map((t,i)=>`<section class="sec" data-pe="v.bt${i}"><h3 class="bth" style="--c:${t.color}">${esc(t.name)}</h3><p>${esc(t.desc)}</p><div class="${t.help?"grid":""}">${t.steps.map(s=>`<div class="card bstep" id="b-${s.ef}" tabindex="-1" data-pe="v.b-${s.ef}" style="--c:${t.color}"><h4>${s.n?`<span class="bnum">${s.n}</span>`:""}${F(s.x,"name")} <span class="aside">(${F(s.x,"kid")})</span></h4>
+    ${s.on?`<p><b>How it builds:</b> ${esc(s.on)}</p>`:""}<p><b>${t.help&&i===2?"Supports to use":"Ways to practice"}:</b> ${esc(s.try)}</p>${s.next?`<p><b>Ready for the next block when:</b> ${esc(s.next)}</p>`:""}${uses(s.ef)}</div>`).join("")}</div></section>`).join("")}
+  <p class="muted" data-pe="v.bsrc">Based on the order in Dawson and Guare's list of executive skills, with Emotional Control moved ahead of Working Memory. Adele Diamond's research also describes flexibility as building on self-control and working memory. No one order has been proven best.</p>`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-jump]"),t=b&&document.getElementById("b-"+b.dataset.jump);if(t){t.scrollIntoView({block:"center",behavior:"smooth"});t.focus({preventScroll:true})}});
 
 function library(){
   const f=FL.lib,ty=x=>x.list==="book"?"Book":x.list==="calm"?"Calm tool":x.type,all=[...D.res,...D.book,...D.calm];
@@ -287,7 +306,7 @@ function aboutPage(){
 }
 
 /* ---------- which page ---------- */
-const PAGES={start,home,manage:()=>window.managePage?managePage():"",strategies:()=>strategies(),crosswalk,library,media:mediaPage,books:booksPage,talk:talkPage,about:aboutPage};
+const PAGES={start,home,manage:()=>window.managePage?managePage():"",strategies:()=>strategies(),order,crosswalk,library,media:mediaPage,books:booksPage,talk:talkPage,about:aboutPage};
 window.tbKey=()=>{
   let h=decodeURIComponent((location.hash||"").slice(1)).replace(/^\//,"").replace(/^standard\//,"standard-").split("?")[0];
   if(h==="media-best")return "media";
