@@ -36,7 +36,7 @@ const PAIR=[
 const WHO=[
  {id:"student",name:"a student",bond:["pal","ally"],ways:["Spend two minutes a day on something they care about, with no teaching in it.","Let them be the expert. Ask them to show you how their game, drawing or fact works.","Join what they're already doing before you ask them to join you."],say:["Show me how you did that.","You know a lot about this. What should I learn first?"]},
  {id:"class",name:"my whole class",bond:["ally","pal"],ways:["Put answers on the wall so classmates can find their matches.","Pick one class goal everybody helps with.","Give the group a short bit of free play and watch who joins whom."],say:["Who else likes this? Look around.","What could we only do if we all did it together?"]},
- {id:"coworker",name:"a coworker",bond:["associate","ally"],ways:["Find one thing you both want for the same student, and start there.","Ask what would make their day easier, then do one small piece of it.","Trade one thing about yourself that has nothing to do with work."],say:["What are you hoping happens for this student?","What did you do for fun when you were a kid?"]},
+ {id:"coworker",name:"a coworker",bond:["associate","ally"],ways:["Find one thing you both want for the same student, and start there.","Ask what would make their day easier, then do one small piece of it.","Trade one thing about yourself that has nothing to do with work."],say:["What are you hoping happens for this student?","What's something you like that nobody at work knows about?"]},
  {id:"team",name:"my team",bond:["ally","associate"],ways:["Say the shared goal out loud, and check that everyone means the same thing.","Ask each person what they like doing most, then split up the work that way.","Start a meeting with one Play match question."],say:["What do we all want here?","Which part of this would you pick if it were up to you?"]},
  {id:"family",name:"a student's family",bond:["ally","associate"],ways:["Share one good, specific thing about their child before anything else.","Ask what their child plays at home. Use it at school.","Ask how and when they like to hear from you."],say:["What does your child love doing at home?","What are you hoping for this year?"]},
  {id:"child",name:"my own child",bond:["companion","pal"],ways:["Give them ten minutes where they pick the game and you follow.","Play something you loved at their age.","Notice out loud what they enjoy, without turning it into a lesson."],say:["You pick. I'll follow you.","This was my favorite thing when I was little. Want to try it?"]},
@@ -78,7 +78,7 @@ const PLAY=[
 const POD={title:"The Four Kinds of Connections We Need",url:"https://podcasts.apple.com/us/podcast/the-four-kinds-of-connections-we-need/id1730985049?i=1000793834927"};
 
 /* ---------- what this device remembers ---------- */
-const CN0=()=>({me:"",them:"",rel:"",ppl:[{n:"",a:{},s:{}},{n:"",a:{},s:{}}],mode:"list",cur:0,step:0,chk:[]});
+const CN0=()=>({me:"",them:"",rel:"",tab:"ideas",ppl:[{n:"",a:{},s:{}},{n:"",a:{},s:{}}],mode:"list",cur:0,step:0,chk:[]});
 let CN=CN0();try{const v=JSON.parse(localStorage.getItem("thrivePlay"));if(v&&Array.isArray(v.ppl)&&v.ppl.length)CN=Object.assign(CN0(),v)}catch(e){}
 const cnShut=()=>{if(CN.mode==="paper")CN.mode="list"};cnShut();window.addEventListener("hashchange",cnShut);   /* coming back never opens on the paper copy */
 const cnSave=()=>lset("thrivePlay",JSON.stringify(CN));
@@ -108,8 +108,8 @@ function cnImport(){
     if(i<0&&CN.ppl.length<4)i=CN.ppl.push(p)-1;
     if(i<0)cnMsg="Four people is the most that fit. Take someone out, then open "+p.n+"'s link again.";
     else{CN.ppl[i]=p;cnMsg=p.n+"'s answers are here. Add yours to see what you share."}
-    CN.mode="list";cnShare=-1;cnSave();
-  }catch(e){cnMsg="That link didn't work. Ask them to copy it again."}
+    CN.mode="list";CN.tab="match";cnShare=-1;cnSave();
+  }catch(e){CN.tab="match";cnMsg="That link didn't work. Ask them to copy it again."}
 }
 
 /* ---------- what people share ---------- */
@@ -124,6 +124,33 @@ function cnMatch(){
   const areas=D.play.map(x=>({x,n:sh.filter(s=>s.x===x).length,w:sh.filter(s=>s.x===x).reduce((a,s)=>a+s.on.length+(s.kind==="now"?1:0),0)})).filter(a=>a.n).sort((a,b)=>b.w-a.w);
   return {ix,sh,solo,areas};
 }
+
+/* ---------- slides: one idea at a time, grouped by color ----------
+   Every slide is on the page, so printing, See all and Edit page show them together. */
+const DK={},DKALL={};
+function cnDeck(id,sl,flow){
+  const n=sl.length,at=DK[id]=Math.max(0,Math.min(DK[id]||0,n-1)),gs=[...new Set(sl.map(x=>x.g))];
+  return `<div class="cn-deck${flow?" flow":""}${DKALL[id]?" all":""}" data-dk="${id}" data-pe="v.dk-${id}">
+  ${gs.length>1?`<div class="cn-groups" role="group" aria-label="Jump to" data-pe="v.dkg-${id}">${gs.map(g=>{const f=sl.findIndex(x=>x.g===g),c=sl.filter(x=>x.g===g).length;return `<button type="button" data-dkto="${f}" data-g="${esc(g)}" aria-pressed="${sl[at].g===g}" style="--c:${sl[f].c}">${esc(g)}${c>1?` <span>${c}</span>`:""}</button>`}).join("")}</div>`:""}
+  <div class="cn-slides" data-pe="v.dks-${id}">${sl.map((x,i)=>`<div class="cn-slide${i===at?" on":""}" data-g="${esc(x.g)}" data-pe="v.sl-${x.pe}" style="--c:${x.c}">${x.k===""?"":`<div class="cn-kick">${esc(x.k||x.g)}</div>`}<div class="cn-sb">${x.h}</div></div>`).join("")}</div>
+  <div class="cn-dnav" data-pe="v.dkn-${id}"><button type="button" class="btn alt" data-dkgo="-1"${at?"":" disabled"}>Back</button><span class="cn-count" role="status">${at+1} of ${n}</span><button type="button" class="btn" data-dkgo="1"${at<n-1?"":" disabled"}>Next</button><button type="button" class="cn-all" data-dkall aria-pressed="${!!DKALL[id]}">${DKALL[id]?"One at a time":"See all"}</button></div></div>`;
+}
+function cnGo(d,i){
+  const id=d.dataset.dk,sl=[...d.querySelectorAll(".cn-slide")];i=Math.max(0,Math.min(i,sl.length-1));DK[id]=i;
+  sl.forEach((x,j)=>x.classList.toggle("on",j===i));
+  d.querySelectorAll("[data-dkto]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===sl[i].dataset.g));
+  d.querySelector(".cn-count").textContent=(i+1)+" of "+sl.length;
+  d.querySelector('[data-dkgo="-1"]').disabled=!i;d.querySelector('[data-dkgo="1"]').disabled=i===sl.length-1;
+  if(window.PageEditor)PageEditor.apply();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-dkgo],[data-dkto],[data-dkall]"),d=b&&b.closest(".cn-deck");if(!d)return;const id=d.dataset.dk;
+  if(b.dataset.dkgo)cnGo(d,DK[id]+ +b.dataset.dkgo);
+  else if(b.dataset.dkto){cnGo(d,+b.dataset.dkto);if(DKALL[id])d.querySelector(".cn-slide.on").scrollIntoView({block:"nearest",behavior:"smooth"})}
+  else{DKALL[id]=!DKALL[id];d.classList.toggle("all",DKALL[id]);b.textContent=DKALL[id]?"One at a time":"See all";b.setAttribute("aria-pressed",DKALL[id])}});
+{let x0=null,y0=0;const deck=e=>e.target.closest&&e.target.closest(".cn-slides");   /* swipe on a phone */
+ document.addEventListener("touchstart",e=>{x0=deck(e)?e.touches[0].clientX:null;y0=e.touches[0].clientY},{passive:true});
+ document.addEventListener("touchend",e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,d=e.target.closest(".cn-deck");x0=null;
+  if(d&&!DKALL[d.dataset.dk]&&!(window.PageEditor&&PageEditor.isOn())&&Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(t.clientY-y0))cnGo(d,DK[d.dataset.dk]+(dx<0?1:-1))},{passive:true})}
 
 /* ---------- the page ---------- */
 const cnB=(act,lab,cls="btn",x="")=>`<button type="button" class="${cls}" data-cn="${act}"${x}>${lab}</button>`;
@@ -148,35 +175,32 @@ function connectPage(){
   if(CN.mode==="paper")return cnPaper();
   const me=BY["age-"+CN.me],them=BY["age-"+CN.them],w=BY["who-"+CN.rel];
   const pick=(l,k,ok)=>D[l].filter(x=>!ok||ok(x.code)).map(x=>`<button type="button" class="chip${CN[k]===x.code?" on":""}" data-cn="${k}" data-v="${x.code}" aria-pressed="${CN[k]===x.code}">${F(k==="them"?cnCall(x.code):x,"name")}${x.yrs?` <span class="cn-yr">${F(x,"yrs")}</span>`:""}</button>`).join("");
-  const col=(h,x,f)=>`<div><h4>${h}</h4><ul>${x[f].map((_,j)=>`<li>${F(x,f+"."+j)}</li>`).join("")}</ul></div>`;
-  const self=CN.rel==="self",pr=me&&them&&BY["pair-"+cnPair()];
-  const tips=!me&&!them&&!w?`<p class="muted">Pick at least one choice above to see ways to connect.</p>`:`
-    ${them?`<div class="cn-ways" data-pe="v.cn-a-${CN.me||"any"}-${them.code}">${col(`Ways to connect with ${esc(cnCall(them.code).name.replace(/\bmy\b/,"your"))}`,cnTips(),"ways")}${col("Try saying",cnTips(),"say")}${me?`<div><h4>Your part</h4><p>${F(me,"me")}</p></div>`:""}</div>`:me&&!self?`<div class="cn-ways" data-pe="v.cn-m-${me.code}"><div><h4>Your part</h4><p>${F(me,"me")}</p></div></div>`:""}
-    ${pr?`<p class="cn-note" data-pe="v.cn-pn-${pr.code}"><b>${F(pr,"name")}:</b> ${F(pr,"note")}</p>`:""}
-    ${w?`<div class="cn-ways" data-pe="v.cn-w-${w.code}">${col(self?"Ways to connect with yourself":`More ideas for ${esc(w.name)}`,w,"ways")}${col(self?"Ask yourself":"Try saying",w,"say")}<div><h4>Usually a good fit</h4><p>${w.bond.map(b=>`<b>${esc(get("bond",b).name)}:</b> ${esc(get("bond",b).link)}`).join("<br>")}</p></div></div>`:""}`;
+  const self=CN.rel==="self",pr=me&&them&&BY["pair-"+cnPair()],sl=[],tp=them&&cnTips();
+  const add=(g,c,pe,h,k)=>sl.push({g,c,pe,h,k}),big=(x,f,q)=>`<p class="cn-bigt">${q?'"':""}${F(x,f)}${q?'"':""}</p>`,G="#8fd3bd",Y="#ffd37e",P="#c9b8ea",B="#a9c8ea";
+  const forW=w&&!self&&them?", for "+w.name:"";
+  if(tp)tp.ways.forEach((_,j)=>add("Try this",G,tp.id+"-w"+j,big(tp,"ways."+j)));
+  if(w)w.ways.forEach((_,j)=>add("Try this",G,w.id+"-w"+j,big(w,"ways."+j),"Try this"+forW));
+  if(tp)tp.say.forEach((_,j)=>add("Say this",Y,tp.id+"-s"+j,big(tp,"say."+j,1)));
+  if(w)w.say.forEach((_,j)=>add(self?"Ask yourself":"Say this",Y,w.id+"-s"+j,big(w,"say."+j,1),self?"Ask yourself":"Say this"+forW));
+  if(me&&!self)add("Your part",P,me.id+"-me",big(me,"me"));
+  if(pr)add("Keep in mind",B,pr.id,`<h3>${F(pr,"name")}</h3>`+big(pr,"note"));
+  if(w)add("Keep in mind",B,w.id+"-fit",`<h3>This is usually a good fit</h3>${w.bond.map(b=>`<p class="cn-bigt"><b>${esc(get("bond",b).name)}:</b> ${esc(get("bond",b).link)}</p>`).join("")}`);
+  const T=[["ideas","Ways to connect"],["kinds","Kinds of connection"],["play","What makes it play"],["match","Play match"]],on=T.some(t=>t[0]===CN.tab)?CN.tab:"ideas";
+  const tab=(k,h)=>`<section class="cn-tab${on===k?" on":""}${k==="match"?"":" cn-x"}" id="${k==="match"?"cnplay":"cn"+k}" tabindex="-1" data-pe="v.cn-t-${k}">${h}</section>`;
   return `<div class="cn-x cn-top" data-pe="v.cn-top"><h2>Connect to <span class="cn-blank" id="cnblank">${esc(cnBlank())}</span></h2>
-  <p>Fill in the blank to get ways to connect. Then use Play match to find what you have in common, starting with how you played as kids.</p>
-  <div class="btns" data-pe="v.cn-jump"><button type="button" class="btn" data-cnto="cnplay">Go to Play match</button><button type="button" class="btn alt" data-cnto="cnkinds">Kinds of connection</button><button type="button" class="btn alt" data-cnto="cnprops">What makes it play</button></div></div>
-  <section class="card cn-x" data-pe="v.cn-fill"><h3>Fill in the blanks</h3>
-    <p class="muted" data-pe="v.cn-how">Fill in one or both. Tap a choice again to clear it.</p>
+  <div class="cn-tabs" role="group" aria-label="Parts of this page" data-pe="v.cn-tabs">${T.map(([k,n])=>`<button type="button" data-cn="tab" data-v="${k}" aria-pressed="${on===k}">${n}</button>`).join("")}</div></div>
+  ${tab("ideas",`<div class="card cn-fill" data-pe="v.cn-fill"><p class="muted" data-pe="v.cn-how">Fill in one or both. Tap a choice again to clear it.</p>
     <div class="cn-q" data-pe="v.cn-me"><b>I am</b><div class="cn-chips">${pick("age","me")}</div></div>
     <div class="cn-q" data-pe="v.cn-them"><b>I want to connect to</b><div class="cn-chips">${pick("age","them")}</div></div>
-    <div class="cn-q" data-pe="v.cn-rel"><b>How I know them (optional)</b><div class="cn-chips cn-sm">${pick("who","rel",cnRelOK)}</div></div>
-    ${tips}
-    <p class="muted" data-pe="v.cn-agen">Age is only a starting point. Go by the person, not the number.</p>
-  </section>
-  <section class="sec cn-x" id="cnkinds" tabindex="-1" data-pe="v.cn-kinds"><h2>What connection means</h2>
-    <div class="quote" data-pe="v.cn-def"><p class="cn-def">"the energy that exists between people when they feel seen, heard, and valued"</p>
-      <p>That's how Brené Brown defines connection. She adds two more parts: both people can give and take without being judged, and the relationship leaves them stronger.</p><p class="muted">Brown, B. (2021). <i>Atlas of the Heart</i>, p. 169.</p></div>
-    <p>Not every connection has to be a close one. Each kind below does something different, and one person can be more than one kind.</p>
-    <div class="grid cn-four" data-pe="v.cn-bonds">${D.bond.map(b=>`<div class="card${w&&w.bond.includes(b.code)?" cn-fit":""}" ${key(b)}>${F(b,"name","h3")}${F(b,"link","p")}<p><b>For example:</b> ${F(b,"ex")}</p><p><b>To build it:</b> ${F(b,"grow")}</p></div>`).join("")}</div>
-    <p class="muted" data-pe="v.cn-cr1">The four kinds come from Adam Grant's book <i>Vibe</i>, as he and Brené Brown discuss in <a href="${POD.url}" target="_blank" rel="noopener">${POD.title}</a>, <i>The Curiosity Shop</i> podcast (October 8, 2026). The descriptions and examples here are in our own words.</p></section>
-  <section class="sec cn-x" id="cnprops" tabindex="-1" data-pe="v.cn-props"><h2>What makes it play</h2>
-    <p>Play has seven properties. Use them to build something playful, or to spot play that's already happening.</p>
-    <div class="scroll cn-tbl" tabindex="0" data-pe="v.cn-ptbl"><table class="x"><thead><tr><th>Property</th><th>What it means</th><th>How to build it in</th></tr></thead><tbody>${D.prop.map(p=>`<tr><td class="l">${F(p,"name","b")}</td><td class="l">${F(p,"mean")}</td><td class="l">${F(p,"build")}</td></tr>`).join("")}</tbody></table></div>
-    <p class="muted" data-pe="v.cn-cr2">The seven properties are from Stuart Brown, M.D., with Christopher Vaughan, <i>Play: How It Shapes the Brain, Opens the Imagination, and Invigorates the Soul</i> (2009).</p></section>
-  <section class="sec" id="cnplay" tabindex="-1" data-pe="v.cn-play"><h2>Play match</h2><div id="cnbox" data-pe="v.cn-box">${cnBox()}</div></section>
-  <section class="sec cn-x" data-pe="v.cn-std"><h2>Standards it supports</h2><ul class="stdl two">${["A2","C1","C3","D1","D2","E4"].map(c=>BY["std-"+c]).filter(Boolean).map(s=>`<li><a href="#standard-${s.code}">${chip(s)}${F(s,"text")}</a></li>`).join("")}</ul></section>`;
+    <div class="cn-q" data-pe="v.cn-rel"><b>How I know them (optional)</b><div class="cn-chips cn-sm">${pick("who","rel",cnRelOK)}</div></div></div>
+    ${sl.length?cnDeck("ideas",sl)+`<p class="muted" data-pe="v.cn-agen">Age is only a starting point. Go by the person, not the number.</p>`:`<div class="empty">Pick at least one choice above to see ways to connect.</div>`}`)}
+  ${tab("kinds",cnDeck("kinds",[{g:"What connection means",c:"#a9cdd3",pe:"def",h:`<p class="cn-def">"the energy that exists between people when they feel seen, heard, and valued"</p><p>That's how Brené Brown defines connection. She adds two more parts: both people can give and take without being judged, and the relationship leaves them stronger.</p><p class="muted">Brown, B. (2021). <i>Atlas of the Heart</i>, p. 169.</p>`},
+    ...D.bond.map((b,i)=>({g:b.name,c:["#f3c19b","#a9c8ea","#ffd37e","#f9a3af"][i%4],pe:"bond-"+b.code,h:`${F(b,"link","p",' class="cn-bigt"')}<p><b>For example:</b> ${F(b,"ex")}</p><p><b>To build it:</b> ${F(b,"grow")}</p>${w&&w.bond.includes(b.code)?`<p class="muted">Usually a good fit for ${esc(w.name)}.</p>`:""}`}))])
+    +`<p data-pe="v.cn-kn">Not every connection has to be a close one. One person can be more than one kind.</p><p class="muted" data-pe="v.cn-cr1">The four kinds come from Adam Grant's book <i>Vibe</i>, as he and Brené Brown discuss in <a href="${POD.url}" target="_blank" rel="noopener">${POD.title}</a>, <i>The Curiosity Shop</i> podcast (October 8, 2026). The descriptions and examples here are in our own words.</p>`)}
+  ${tab("play",`<p data-pe="v.cn-pin">Play has seven properties. Use them to build something playful, or to spot play that's already happening.</p>`+cnDeck("props",D.prop.map((p,i)=>({g:"p",k:(i+1)+". "+p.name,c:["#f9a3af","#ffd37e","#8fd3bd","#a9c8ea","#c9b8ea","#f3c19b","#a9cdd3"][i%7],pe:"prop-"+p.code,h:`${F(p,"mean","p",' class="cn-bigt"')}<p><b>How to build it in:</b> ${F(p,"build")}</p>`})))
+    +`<p class="muted" data-pe="v.cn-cr2">The seven properties are from Stuart Brown, M.D., with Christopher Vaughan, <i>Play: How It Shapes the Brain, Opens the Imagination, and Invigorates the Soul</i> (2009).</p>`)}
+  ${tab("match",`<div id="cnbox" data-pe="v.cn-box">${cnBox()}</div>`)}
+  <details class="cn-x cn-std" data-pe="v.cn-std"><summary>Standards this page supports</summary><ul class="stdl two">${["A2","C1","C3","D1","D2","E4"].map(c=>BY["std-"+c]).filter(Boolean).map(s=>`<li><a href="#standard-${s.code}">${chip(s)}${F(s,"text")}</a></li>`).join("")}</ul></details>`;
 }
 const cnBox=()=>CN.mode==="quiz"?cnQuiz():CN.mode==="result"?cnResult():cnList();
 
@@ -217,14 +241,17 @@ function cnResult(){
   const teach=ix.map(i=>{const s=solo[i].find(z=>z.now)||solo[i][0];return s?`<li><b>${nm(i)}</b> can show everyone: ${it(s)}</li>`:""}).join("");
   const n=CN.chk.filter(c=>D.prop.some(p=>p.code===c)).length;
   return `<div class="cn-res" data-pe="v.cn-res"><div class="btns noprint">${cnB("list","Back to names","btn alt")}${cnB("print","Print this match","btn alt")}</div>
-  <h3 class="cn-h">${all}: ${top.length?`you meet at ${esc(top[0].name.charAt(0).toLowerCase()+top[0].name.slice(1))}`:"no matches yet, and that's useful too"}</h3>
-  <p>${top.length?"This shows what you have in common, not how good your relationship is. What's different is useful too, because it gives you something to teach each other.":"You each have things the other hasn't tried. Take turns showing each other one."}</p>
-  <div class="cn-venn${two?"":" many"}">${two?side(ix[0])+mid+side(ix[1]):mid+ix.map(side).join("")}</div>
-  ${sh.length?`<div class="cn-cols"><div class="card"><h3>What you share</h3>${groups}</div><div class="card"><h3>Where you overlap</h3>${areas.map(a=>`<div class="cn-bar"><span>${esc(a.x.name)}</span><span class="cn-track"><i style="width:${a.n/max*100}%;background:${a.x.color}"></i></span><b>${a.n}</b></div>`).join("")}</div></div>`:""}
-  <div class="card"><h3>Do this together</h3><ul class="rows">${top.map(x=>`<li><b>${esc(x.name)}</b><div><b>Got 10 minutes?</b> ${F(x,"quick")}</div><div><b>Got longer?</b> ${F(x,"long")}</div><div><b>Ask each other:</b> ${F(x,"ask")}</div></li>`).join("")}${teach?`<li><b>Trade places</b><ul>${teach}</ul></li>`:""}</ul></div>
-  ${sides.length?`<div class="card"><h3>How you like to play</h3>${same.length?`<h4>Same</h4><ul>${same.map(z=>`<li>${esc(z.a.length?z.y.a:z.y.b)}</li>`).join("")}</ul>`:""}${diff.length?`<h4>Different, so meet in the middle</h4><ul>${diff.map(z=>`<li>${cnAnd(z.a.map(q=>nm(q[0])))}: ${esc(z.y.a.charAt(0).toLowerCase()+z.y.a.slice(1))}. ${cnAnd(z.b.map(q=>nm(q[0])))}: ${esc(z.y.b.charAt(0).toLowerCase()+z.y.b.slice(1))}.<br><b>Try:</b> ${F(z.y,"tip")}</li>`).join("")}</ul>`:""}${easy.length?`<p class="muted">You're easygoing about the other ${easy.length===1?"one":easy.length}.</p>`:""}</div>`:""}
-  <div class="card"><h3>Was it play?</h3><p>Try something together, then check what was true.</p><div class="cn-chk">${D.prop.map(p=>`<label class="ck"><input type="checkbox" data-cnk="${p.code}"${CN.chk.includes(p.code)?" checked":""}><span>${F(p,"check")} <span class="muted">${esc(p.name)}</span></span></label>`).join("")}</div><p id="cnscore" role="status">${cnScore(n)}</p></div>
-  <div class="card"><h3>What this builds</h3><p>Liking the same things is how <b>${esc(get("bond","pal").name.toLowerCase())}</b> connect. To grow into <b>${esc(get("bond","ally").name.toLowerCase())}</b>, pick a goal you both care about. To grow into <b>${esc(get("bond","companion").name.toLowerCase())}</b>, talk about what matters to you and be there when it's hard.</p></div>
+  ${cnDeck("res",[
+    {g:"Your match",k:"",c:"#55b499",pe:"r-venn",h:`<h3 class="cn-h">${all}: ${top.length?`you meet at ${esc(top[0].name.charAt(0).toLowerCase()+top[0].name.slice(1))}`:"no matches yet, and that's useful too"}</h3>
+      <div class="cn-venn${two?"":" many"}">${two?side(ix[0])+mid+side(ix[1]):mid+ix.map(side).join("")}</div>
+      <p>${top.length?"This shows what you have in common, not how good your relationship is. What's different is useful too, because it gives you something to teach each other.":"You each have things the other hasn't tried. Take turns showing each other one."}</p>`},
+    ...(sh.length?[{g:"What you share",k:"",c:"#ffd37e",pe:"r-share",h:`<div class="cn-cols"><div><h3>What you share</h3>${groups}</div><div><h3>Where you overlap</h3>${areas.map(a=>`<div class="cn-bar"><span>${esc(a.x.name)}</span><span class="cn-track"><i style="width:${a.n/max*100}%;background:${a.x.color}"></i></span><b>${a.n}</b></div>`).join("")}</div></div>`}]:[]),
+    ...top.map(x=>({g:"Do together",k:"Do together: "+x.name,c:x.color,pe:"r-do-"+x.code,h:`<p><b>Got 10 minutes?</b> ${F(x,"quick")}</p><p><b>Got longer?</b> ${F(x,"long")}</p><p><b>Ask each other:</b> ${F(x,"ask")}</p>`})),
+    ...(teach?[{g:"Do together",k:"Do together: Trade places",c:"#a9cdd3",pe:"r-trade",h:`<ul>${teach}</ul>`}]:[]),
+    ...(sides.length?[{g:"How you play",k:"",c:"#c9b8ea",pe:"r-how",h:`<h3>How you like to play</h3>${same.length?`<h4>Same</h4><ul>${same.map(z=>`<li>${esc(z.a.length?z.y.a:z.y.b)}</li>`).join("")}</ul>`:""}${diff.length?`<h4>Different, so meet in the middle</h4><ul>${diff.map(z=>`<li>${cnAnd(z.a.map(q=>nm(q[0])))}: ${esc(z.y.a.charAt(0).toLowerCase()+z.y.a.slice(1))}. ${cnAnd(z.b.map(q=>nm(q[0])))}: ${esc(z.y.b.charAt(0).toLowerCase()+z.y.b.slice(1))}.<br><b>Try:</b> ${F(z.y,"tip")}</li>`).join("")}</ul>`:""}${easy.length?`<p class="muted">You're easygoing about the other ${easy.length===1?"one":easy.length}.</p>`:""}`}]:[]),
+    {g:"Was it play?",k:"",c:"#f9a3af",pe:"r-chk",h:`<h3>Was it play?</h3><p>Try something together, then check what was true.</p><div class="cn-chk">${D.prop.map(p=>`<label class="ck"><input type="checkbox" data-cnk="${p.code}"${CN.chk.includes(p.code)?" checked":""}><span>${F(p,"check")} <span class="muted">${esc(p.name)}</span></span></label>`).join("")}</div><p id="cnscore" role="status">${cnScore(n)}</p>`},
+    {g:"What's next",k:"",c:"#f3c19b",pe:"r-next",h:`<h3>What this builds</h3><p>Liking the same things is how <b>${esc(get("bond","pal").name.toLowerCase())}</b> connect. To grow into <b>${esc(get("bond","ally").name.toLowerCase())}</b>, pick a goal you both care about. To grow into <b>${esc(get("bond","companion").name.toLowerCase())}</b>, talk about what matters to you and be there when it's hard.</p>`}
+  ],1)}
   <p class="muted">Sources: Brown and Grant, <a href="${POD.url}" target="_blank" rel="noopener">${POD.title}</a>, <i>The Curiosity Shop</i> podcast (October 8, 2026); Stuart Brown, <i>Play</i> (2009). Play match and its eight play areas were made for Thrive Bank. It's a conversation starter, not a tested assessment.</p></div>`;
 }
 function cnScore(n){const t=D.prop.length,miss=D.prop.find(p=>!CN.chk.includes(p.code));return !n?"":`<b>${n} of ${t}.</b> ${n===t?"That was play. Do it again soon.":`To make it more playful next time: ${esc(miss.build)}`}`}
@@ -246,11 +273,11 @@ function cnPaper(){
 /* ---------- taps ---------- */
 function cnDraw(top){cnSave();const b=document.getElementById("cnbox");if(!b||CN.mode==="paper"){route();scrollTo(0,0);return}b.innerHTML=cnBox();if(top){const s=document.getElementById("cnplay");s.scrollIntoView({block:"start"});s.focus({preventScroll:true})}}
 document.addEventListener("click",e=>{
-  const to=e.target.closest("[data-cnto]");if(to){const s=document.getElementById(to.dataset.cnto);s.scrollIntoView({block:"start",behavior:"smooth"});s.focus({preventScroll:true});return}
   const b=e.target.closest("[data-cn]");if(!b||(window.PageEditor&&PageEditor.isOn()&&e.target.closest("[contenteditable]")))return;
   const a=b.dataset.cn,i=+b.dataset.i,p=CN.ppl[CN.cur],n=D.play.length;
   if(a!=="clear")cnClear=false;if(a!=="share"&&a!=="copy")cnShare=-1;
-  if(a==="me"||a==="them"||a==="rel"){const v=b.dataset.v;CN[a]=CN[a]===v?"":v;
+  if(a==="tab"){CN.tab=b.dataset.v;cnSave();const y=scrollY;route();scrollTo(0,y);const f=document.querySelector(`[data-cn=tab][data-v="${CN.tab}"]`);if(f)f.focus({preventScroll:true});return}
+  if(a==="me"||a==="them"||a==="rel"){const v=b.dataset.v;CN[a]=CN[a]===v?"":v;DK.ideas=0;
     if(a==="rel"&&CN.rel==="self")CN.them="";if(a==="them"&&CN.them&&CN.rel==="self")CN.rel="";if(CN.rel&&!cnRelOK(CN.rel))CN.rel="";cnSave();const y=scrollY;route();scrollTo(0,y);const f=document.querySelector(`[data-cn="${a}"][data-v="${b.dataset.v}"]`);if(f)f.focus({preventScroll:true});return}
   if(a==="mark"){const k=b.dataset.k,v=+b.dataset.v;p.a[k]=(p.a[k]||0)^v;if(!p.a[k])delete p.a[k];b.setAttribute("aria-pressed",!!((p.a[k]||0)&v));cnSave();return}
   if(a==="side"){p.s[b.dataset.k]=b.dataset.v;b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));cnSave();return}
@@ -260,13 +287,13 @@ document.addEventListener("click",e=>{
   if(a==="go"){CN.mode="quiz";CN.cur=i;CN.step=0}
   else if(a==="next"){if(CN.step<n)CN.step++;else{
     if(!cnDone(p)){CN.mode="list";cnMsg="Pick at least one thing for "+cnName(CN.cur)+" to get a match."}
-    else{const nx=CN.ppl.findIndex(q=>!cnDone(q));CN.mode=nx<0?"result":"list";if(nx>=0)cnMsg="Thanks, "+cnName(CN.cur)+". Pass it to "+cnName(nx)+", or send your answers."}}}
+    else{const nx=CN.ppl.findIndex(q=>!cnDone(q));CN.mode=nx<0?"result":"list";DK.res=0;if(nx>=0)cnMsg="Thanks, "+cnName(CN.cur)+". Pass it to "+cnName(nx)+", or send your answers."}}}
   else if(a==="back"){if(CN.step)CN.step--;else CN.mode="list"}
   else if(a==="add")CN.ppl.push({n:"",a:{},s:{}});
   else if(a==="drop")CN.ppl.splice(i,1);
   else if(a==="share")cnShare=cnShare===i?-1:i;
   else if(a==="clear"){if(!cnClear)cnClear=true;else{cnClear=false;CN.ppl=CN0().ppl;CN.chk=[]}}
-  else if(a==="result"){CN.mode="result"}
+  else if(a==="result"){CN.mode="result";DK.res=0}
   else if(a==="paper")CN.mode="paper";
   else if(a==="list"){const was=CN.mode;CN.mode="list";if(was==="paper"){cnSave();route();document.getElementById("cnplay").scrollIntoView();return}}
   cnDraw(["go","next","back","result","list"].includes(a));
