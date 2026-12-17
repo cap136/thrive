@@ -22,8 +22,6 @@ header.mast{background:var(--ink);color:#fff;padding:14px 20px 0;position:relati
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px}
 .tabs a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:10px 10px 0 0;font-weight:700;font-size:.92rem;opacity:.85}
 .tabs a.on{background:var(--bg);color:var(--ink);opacity:1}
-.viewbar{background:var(--mist);color:var(--ink);margin:0 -20px;padding:10px 20px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
-.viewbar b{margin-right:4px;font-size:.9rem}
 .chip{border:1.5px solid var(--ink2);background:#fff;color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:.85rem;cursor:pointer}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 main{max-width:1150px;margin:0 auto;padding:22px 18px 60px}
@@ -116,7 +114,7 @@ table.x th{font-size:.7rem;padding:5px 3px}
 .ms div{max-height:210px;overflow:auto;border-top:1px solid var(--line);padding:4px 0}
 .tb-del{border:1.5px solid #a3263b;color:#a3263b;background:#fff;border-radius:9px;padding:8px;font:700 .9rem Lato,sans-serif;cursor:pointer;min-height:42px}
 .tb-say{font-size:.82rem;color:var(--ink2);min-height:1.2em}
-@media(max-width:720px){.tabs,.viewbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.tabs a,.viewbar .chip,.viewbar b{flex:none}main{padding:16px 12px 110px}.res{display:block}.res .badge{display:inline-block;margin-bottom:6px}header.mast{padding:12px 12px 0}.viewbar{margin:0 -12px;padding:10px 12px}.crumbs{padding:8px 12px}}
+@media(max-width:720px){.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.tabs a{flex:none}main{padding:16px 12px 110px}.res{display:block}.res .badge{display:inline-block;margin-bottom:6px}header.mast{padding:12px 12px 0}.crumbs{padding:8px 12px}}
 .intro{max-width:78ch;margin-bottom:8px}.intro h2{font-size:1.9rem;line-height:1.2;text-wrap:balance}.intro p{margin:.4em 0}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 22px;align-items:start;margin:14px 0 30px}
 .cat{background:var(--card);border-radius:14px;box-shadow:0 1px 4px #0001;margin-bottom:10px;overflow:hidden}
@@ -139,7 +137,7 @@ table.x th{font-size:.7rem;padding:5px 3px}
 @media print{.cato,[data-all]{display:none!important}.cat{border:1px solid #ccc}}
 .crumbs .mgb{margin-left:auto;border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;min-height:40px;padding:6px 14px;font-weight:700;font-size:.88rem;text-decoration:none;display:inline-flex;align-items:center}.crumbs .mgb[hidden]{display:none}.crumbs .mgb:not([hidden])~.pe-toggle{margin-left:0}
 footer a{color:inherit}
-body.mg .viewbar,body.mg #printb,body.mg #emob,body.mg .pe-toggle{display:none}body.mg .mgb{background:var(--ink);color:#fff}body.mg main{max-width:1320px}
+body.mg #printb,body.mg #emob,body.mg .pe-toggle{display:none}body.mg .mgb{background:var(--ink);color:#fff}body.mg main{max-width:1320px}
 .mg-b{border:0;cursor:pointer;font-family:inherit}.mg .btns .btn{min-height:34px;display:inline-flex;align-items:center}
 .mg-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.mg-top p{margin:0 0 10px}.mg-lock{max-width:520px;margin:30px auto}
 .mg-add textarea{display:block;width:100%;margin-top:8px;font:400 16px/1.4 Lato,system-ui,sans-serif;border:1.5px solid var(--ink2);border-radius:10px;padding:9px 11px;resize:vertical;color:var(--ink);background:#fff}
@@ -167,7 +165,6 @@ body.mg .viewbar,body.mg #printb,body.mg #emob,body.mg .pe-toggle{display:none}b
 <header class="mast">
   <div class="brand"><h1>Thrive <span>Bank</span></h1><small>Ohio SEL standards, executive functioning, and what humans need to thrive</small></div>
   <nav class="tabs" aria-label="Pages"><a href="#start" data-k="start">Home</a><a href="#standards" data-k="home">Standards</a><a href="#strategies" data-k="strategies">Strategies</a><a href="#order" data-k="order">Building order</a><a href="#crosswalk" data-k="crosswalk">Crosswalk</a><a href="#library" data-k="library">Library</a><a href="#media" data-k="media">Media</a><a href="#books" data-k="books">Books</a><a href="#talk" data-k="talk">Ways to talk</a><a href="#connect" data-k="connect">Connect to ____</a><a href="#about" data-k="about">About</a></nav>
-  <div class="viewbar"><b>Viewing:</b><button type="button" class="chip" data-aud="all">Everyone</button><button type="button" class="chip" data-aud="student">Student tools</button><button type="button" class="chip" data-aud="teacher">Teacher &amp; staff tools</button><button type="button" class="chip" data-aud="parent">Parents &amp; caregivers</button><button type="button" class="chip" data-aud="adult">Adults (for yourself)</button><button type="button" class="chip" data-aud="women">Women</button><button type="button" class="chip" data-aud="nd">Neurodivergent</button></div>
 </header>
 <div class="crumbs" id="crumbs"><button type="button" id="printb">Print this page</button><button type="button" id="emob" aria-pressed="false">Emojis: off</button><span class="note" id="note" role="status"></span><a class="mgb" id="mgb" href="#manage" hidden>Manage</a></div>
 <main><div id="view"></div></main>
@@ -178,7 +175,7 @@ body.mg .viewbar,body.mg #printb,body.mg #emob,body.mg .pe-toggle{display:none}b
 <script src="connect.js?v=19"></script>
 <script src="ideas.js?v=20"></script>
 <script src="store.js?v=8"></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=21"></script>
 <script src="manage.js?v=8"></script>
 <script src="editor.js?v=8"></script>
 <script>route()</script>

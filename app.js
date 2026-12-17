@@ -6,7 +6,7 @@ const slug=s=>String(s).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-"
 const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const link=u=>/^https?:\/\//i.test(u||"")?u:"";
 
-let aud=lget("thriveView")||"all";
+const aud="all"; /* the Viewing bar was taken out, so everyone sees everything */
 let emo=lget("thriveEmoji")==="1";
 const em=s=>emo?s+" ":"";
 
@@ -113,7 +113,7 @@ const low=w=>w.startsWith("YouTube")?w:w.toLowerCase();
 function start(){
   const calm=D.calm.filter(audOK),res=D.res.filter(audOK),books=D.book.filter(audOK),media=D.media.filter(audOK);
   const stdsFor=(f,c)=>`<div class="tags"><span class="muted">Standards:</span> ${stdTags(D.std.filter(s=>(s[f]||[]).includes(c)).map(s=>s.code))}</div>`;
-  const rows=a=>a.length?`<ul class="rows">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<div class="empty">Nothing here for this view yet. Switch the Viewing bar to Everyone.</div>`;
+  const rows=a=>a.length?`<ul class="rows">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<div class="empty">Nothing here yet.</div>`;
   const go=(href,set,name,n)=>`<a class="golink" href="${href}" data-set="${esc(set)}"><b>${esc(name)}</b><span>${n}</span></a>`;
   const more=(href,t)=>`<div class="btns"><a class="btn" href="${href}">${t}</a></div>`;
   const p=t=>`<p>${t}</p>`;
@@ -147,7 +147,7 @@ function start(){
       body:`<p>Play match is for 2 to 4 people. Each person marks what they loved as a kid and what they like now. You see where you overlap and get things to do together.</p>`+more("#connect","Open Connect to ____")})];
   return `<div class="intro" data-pe="v.intro"><h2>Tools for feelings, thinking skills and getting along</h2>
     <p>Thrive Bank starts with Ohio's K-2 social-emotional learning (SEL) standards. Each one is matched to what's behind it, and to lessons, videos, books and words you can use.</p>
-    <p class="muted">Each box below tells you what it is and what it includes. Open one to see more. The Viewing bar at the top narrows the tools to who they're for.</p>
+    <p class="muted">Each box below tells you what it is and what it includes. Open one to see more.</p>
     <div class="btns">${allB()}</div></div>
   <div class="cols" data-pe="v.cols"><section data-pe="v.teach"><h2>What it teaches</h2><p class="muted secp">The 5 big ideas everything here connects to.</p>${teach.join("")}</section>
   <section data-pe="v.use"><h2>What you can use</h2><p class="muted secp">The actual tools, lessons, books and words.</p>${use.join("")}</section></div>
@@ -164,7 +164,7 @@ function start(){
 function home(){
   return `<h2>Ohio SEL Standards, K-2</h2>
   <p>Ohio sorts its ${D.std.length} K-2 standards into ${D.comp.length} areas. The letter is the area and the number is the standard, so <b>B1</b> is the first standard in ${esc(get("comp","B").name)}.</p>
-  <p class="muted">Tap a standard to see what it covers, what to say to kids, and everything linked to it. The Viewing bar filters resources by who they're for.</p>
+  <p class="muted">Tap a standard to see what it covers, what to say to kids, and everything linked to it.</p>
   <div class="grid">${D.comp.map(c=>`<div class="comp" ${key(c)}><div class="top" style="background:${c.color}">${c.code}. ${F(c,"name")}</div>${F(c,"desc","p",' class="compd"')}<ul>
     ${D.std.filter(s=>s.code[0]===c.code).map(s=>`<li><a href="#standard-${s.code}">${chip(s)}${F(s,"text")}</a></li>`).join("")}</ul></div>`).join("")}</div>`;
 }
@@ -266,7 +266,7 @@ function library(){
   <p>Slides, trainings, printables, books and calm tools together. Use the lists to narrow it by type, standard, skill, strategy${grps.length?" or topic":""}.</p>
   <div class="filters" data-pe="v.flt">${search("lib","Search titles, notes, authors")}${sel("lib","type",uniq(all.map(ty)).map(t=>[t,t]),"All types")}${sel("lib","std",optsFor("std"),"All standards")}${sel("lib","ef",optsFor("ef"),"All EF skills")}${sel("lib","strat",optsFor("strat"),"All strategies")}${grps.length?sel("lib","grp",grps.map(g=>[g,g]),"All topics"):""}<button type="button" class="chip" data-reset="lib">Reset</button>${addB("res","a resource",{aud:["teacher"],std:["*"]})}</div>
   <p class="muted count">${its.length} item${its.length===1?"":"s"}${f.grp&&GROUPS[f.grp]?`. <b>${esc(f.grp)}:</b> ${esc(GROUPS[f.grp])}`:""}</p>
-  <div data-pe="v.lib">${rest.map(x=>CARDS[x.list](x)).join("")||(calm.length?"":`<div class="empty">Nothing matches. Try Reset, or switch the Viewing bar to Everyone.</div>`)}</div>
+  <div data-pe="v.lib">${rest.map(x=>CARDS[x.list](x)).join("")||(calm.length?"":`<div class="empty">Nothing matches. Try Reset.</div>`)}</div>
   ${calm.length?`<h3>Calm tools</h3><div class="grid" data-pe="v.libc">${calm.map(calmCard).join("")}</div>`:""}`;
 }
 
@@ -327,7 +327,6 @@ function route(){
 function tbMast(){
   const k=tbKey(),top=k.startsWith("standard")?"home":k.startsWith("strategy")?"strategies":k;
   document.querySelectorAll(".tabs a").forEach(a=>{const on=a.dataset.k===top;a.classList.toggle("on",on);on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
-  document.querySelectorAll(".viewbar [data-aud]").forEach(b=>{const v=b.dataset.aud;b.classList.toggle("on",v===aud);b.setAttribute("aria-pressed",v===aud);if(v!=="all"){b.dataset.f="aud-"+v+"|name";const n=get("aud",v).name;if(!b.isContentEditable&&b.textContent!==n)b.textContent=n}});
   const e=$("#emob");e.textContent="Emojis: "+(emo?"on":"off");e.setAttribute("aria-pressed",emo);
 }
 let lastKey=tbKey();
@@ -342,9 +341,8 @@ document.addEventListener("click",e=>{
 
 /* ---------- filters ---------- */
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-aud],[data-mode],[data-best],[data-reset],#emob,#printb");if(!t)return;
-  if(t.dataset.aud){aud=t.dataset.aud;lset("thriveView",aud)}
-  else if(t.dataset.mode)FL.x.mode=t.dataset.mode;
+  const t=e.target.closest("[data-mode],[data-best],[data-reset],#emob,#printb");if(!t)return;
+  if(t.dataset.mode)FL.x.mode=t.dataset.mode;
   else if(t.dataset.best)FL.media.best=FL.media.best?"":"1";
   else if(t.dataset.reset)for(const k in FL[t.dataset.reset])FL[t.dataset.reset][k]="";
   else if(t.id==="emob"){emo=!emo;lset("thriveEmoji",emo?"1":"0")}
