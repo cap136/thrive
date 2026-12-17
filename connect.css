@@ -3,6 +3,7 @@
 .cn-top{margin-bottom:16px}.cn-top h2{font-size:1.9rem;line-height:1.3}
 #view section:focus{outline:none}#view section[tabindex]{scroll-margin-top:64px}
 .cn-q{margin:10px 0}.cn-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}.cn-chips .chip{min-height:38px;font-size:.92rem}
+.cn-chips .chip[aria-disabled=true]{background:#ecebe7;border-color:#d3d1ca;color:#85888a;cursor:not-allowed}
 .cn-name{display:grid;gap:4px;max-width:340px;margin:12px 0}
 .cn-name input,.cn-p input,.cn-link input{font:400 16px/1.35 Lato,system-ui,sans-serif;padding:9px 11px;border:1.5px solid var(--ink2);border-radius:10px;background:#fff;color:var(--ink);width:100%;min-width:0}
 .cn-ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 24px;border-top:1px solid var(--line);padding-top:12px}.cn-ways ul{margin:0;padding-left:19px}.cn-ways li{margin:5px 0}.cn-ways p{margin:4px 0}

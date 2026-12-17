@@ -16,13 +16,14 @@ const WHO=[
  {id:"new",name:"someone new",bond:["pal","associate"],ways:["Ask about what they like before what they do.","Look for one thing in common. One is enough to start.","Let it be a nice talk. It doesn't have to turn into a friendship."],say:["What do you do when nobody needs anything from you?","How did you get into that?"]},
  {id:"self",name:"myself",bond:["companion"],ways:["List what you did as a kid when nobody told you what to do.","Pick one and do it badly, on purpose, for ten minutes.","Notice what makes you forget to check the time."],say:["What did I love before I worried about being good at it?","What would I do today if it didn't have to be useful?"]}
 ];
-/* your role: what to keep in mind because of it */
+/* your role: what to keep in mind because of it. who = the choices that go with it (the rest are greyed out).
+   off:true hides a role; take it out to bring the role back */
 const ROLE=[
- {id:"staff",name:"a teacher or staff member",note:"With students, you have more power, so let them choose and let them say no. With adults, ask before you advise."},
- {id:"parent",name:"a parent or caregiver",note:"Kids notice when play turns into a lesson. Follow their lead and save the teaching for later."},
- {id:"student",name:"a student",note:"You can ask to join, and you can say \"not right now.\" Both are okay."},
- {id:"lead",name:"a leader or supervisor",note:"People may say yes because you're in charge. Go first, share something real, and make it easy to skip."},
- {id:"friend",name:"a friend or family member",note:"You may already know each other well. Ask anyway, because people change."}
+ {id:"staff",who:["student","class","coworker","team","family","new","self"],name:"a teacher or staff member",note:"With students, you have more power, so let them choose and let them say no. With adults, ask before you advise."},
+ {id:"parent",who:["child","partner","friend","new","self"],name:"a parent or caregiver",note:"Kids notice when play turns into a lesson. Follow their lead and save the teaching for later."},
+ {id:"student",off:true,who:["friend","new","self"],name:"a student",note:"You can ask to join, and you can say \"not right now.\" Both are okay."},
+ {id:"lead",who:["coworker","team","student","family","new","self"],name:"a leader or supervisor",note:"People may say yes because you're in charge. Go first, share something real, and make it easy to skip."},
+ {id:"friend",who:["friend","partner","new","self"],name:"a friend or family member",note:"You may already know each other well. Ask anyway, because people change."}
 ];
 /* four kinds of connection, from the podcast episode, in our own words */
 const BOND=[
@@ -106,8 +107,9 @@ const cnB=(act,lab,cls="btn",x="")=>`<button type="button" class="${cls}" data-c
 function connectPage(){
   cnImport();
   if(CN.mode==="paper")return cnPaper();
-  const w=BY["who-"+CN.who]||D.who[0],r=BY["role-"+CN.role]||D.role[0],me=w.code==="self";
-  const pick=(l,k)=>D[l].map(x=>`<button type="button" class="chip${CN[k]===x.code?" on":""}" data-cn="${k}" data-v="${x.code}" aria-pressed="${CN[k]===x.code}">${F(x,"name")}</button>`).join("");
+  const r=BY["role-"+CN.role]||D.role[0],fits=r.who||D.who.map(x=>x.code);CN.role=r.code;if(!fits.includes(CN.who))CN.who=fits[0];
+  const w=BY["who-"+CN.who]||D.who[0],me=w.code==="self";
+  const pick=(l,k)=>D[l].map(x=>`<button type="button" class="chip${CN[k]===x.code?" on":""}" data-cn="${k}" data-v="${x.code}" aria-pressed="${CN[k]===x.code}"${l==="who"&&!fits.includes(x.code)?' aria-disabled="true"':""}>${F(x,"name")}</button>`).join("");
   return `<div class="cn-x cn-top" data-pe="v.cn-top"><h2>Connect to <span class="cn-blank" id="cnblank">${esc(CN.name.trim()||w.name)}</span></h2>
   <p>Fill in the blank to get ways to connect. Then use Play match to find what you have in common, starting with how you played as kids.</p>
   <div class="btns" data-pe="v.cn-jump"><button type="button" class="btn" data-cnto="cnplay">Go to Play match</button><button type="button" class="btn alt" data-cnto="cnkinds">Kinds of connection</button><button type="button" class="btn alt" data-cnto="cnprops">What makes it play</button></div></div>
@@ -203,6 +205,7 @@ function cnDraw(top){cnSave();const b=document.getElementById("cnbox");if(!b||CN
 document.addEventListener("click",e=>{
   const to=e.target.closest("[data-cnto]");if(to){const s=document.getElementById(to.dataset.cnto);s.scrollIntoView({block:"start",behavior:"smooth"});s.focus({preventScroll:true});return}
   const b=e.target.closest("[data-cn]");if(!b||(window.PageEditor&&PageEditor.isOn()&&e.target.closest("[contenteditable]")))return;
+  if(b.getAttribute("aria-disabled")==="true")return;
   const a=b.dataset.cn,i=+b.dataset.i,p=CN.ppl[CN.cur],n=D.play.length;
   if(a!=="clear")cnClear=false;if(a!=="share"&&a!=="copy")cnShare=-1;
   if(a==="who"||a==="role"){CN[a]=b.dataset.v;cnSave();const y=scrollY;route();scrollTo(0,y);const f=document.querySelector(`[data-cn="${a}"][data-v="${b.dataset.v}"]`);if(f)f.focus({preventScroll:true});return}
