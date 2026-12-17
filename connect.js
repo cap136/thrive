@@ -1,9 +1,24 @@
-/* Connect to ____ (#connect): who you're connecting with, kinds of connection, what makes it play,
+/* Connect to ____ (#connect): ages, how people know each other, kinds of connection, what makes it play,
    and Play match, the activity that shows what people have in common.
    The words below are the starting content. Renaming on the page wins over them and shows everywhere.
    Play match answers stay on the device. They only leave it inside a link someone chooses to send. */
 
-/* the blank: who you want to connect to. bond = the kinds of connection that usually fit */
+/* age groups, for both blanks. ways/say = when you're connecting to someone this age. me = when you are this age */
+const AGE=[
+ {id:"child",name:"a child",yrs:"5 to 12",ways:["Play what they're already playing.","Let them be the expert. Ask them to teach you the rules.","Give them ten minutes where they pick and you follow."],say:["Can I play too?","Show me how you did that."],me:"Show them something you like, and ask what they like too."},
+ {id:"teen",name:"a teen",yrs:"13 to 17",ways:["Do something side by side, like a game, music or cooking. Talking is often easier that way.","Ask what they're into, and listen without fixing or judging.","Give them a real say in what you do."],say:["What are you into right now?","Want to show me?"],me:"Share something you're into, even if you think they won't get it."},
+ {id:"young",name:"a young adult",yrs:"18 to 29",ways:["Trade favorites, like a song, a show or a game.","Ask what they're working toward, and what they do to unwind.","Invite them to something low-key, and make it easy to say no."],say:["What do you do with a free day?","What did you love as a kid that you'd still do?"],me:"Ask for a story, and offer to show them something you're good at."},
+ {id:"adult",name:"an adult",yrs:"30 to 64",ways:["Pick something short that's easy to fit in, like a walk or a quick game.","Ask who they are outside of work and taking care of people.","Bring back something they loved as a kid."],say:["What do you do that's just for you?","What did you do for fun when you were a kid?"],me:"Let yourself play without making it useful, and follow their idea sometimes."},
+ {id:"older",name:"an older adult",yrs:"65 and up",ways:["Ask about the games, songs and recipes they grew up with.","Do things with them, not for them.","Ask them to teach you something, then teach them something back."],say:["What did you and your friends play growing up?","Would you show me how?"],me:"Tell them what you played, then ask to learn one of theirs."}
+];
+/* when both blanks are filled in */
+const PAIR=[
+ {id:"same",name:"You're close in age",note:"You may remember the same games, shows and songs, so start there. You can still be very different people."},
+ {id:"lead",name:"You're the grown-up here",note:"You have more say than they do, so let them choose, and make it okay to say no."},
+ {id:"down",name:"You're the older one",note:"You may have grown up with different games and shows. Ask about theirs before you tell them about yours."},
+ {id:"up",name:"You're the younger one",note:"They were your age once. Ask what they played back then. You may find a match."}
+];
+/* optional: how you know them. bond = the kinds of connection that usually fit */
 const WHO=[
  {id:"student",name:"a student",bond:["pal","ally"],ways:["Spend two minutes a day on something they care about, with no teaching in it.","Let them be the expert. Ask them to show you how their game, drawing or fact works.","Join what they're already doing before you ask them to join you."],say:["Show me how you did that.","You know a lot about this. What should I learn first?"]},
  {id:"class",name:"my whole class",bond:["ally","pal"],ways:["Put answers on the wall so classmates can find their matches.","Pick one class goal everybody helps with.","Give the group a short bit of free play and watch who joins whom."],say:["Who else likes this? Look around.","What could we only do if we all did it together?"]},
@@ -14,16 +29,9 @@ const WHO=[
  {id:"friend",name:"a friend",bond:["pal","companion"],ways:["Do something side by side. Talking is often easier that way.","Bring back something you used to do together.","Ask about the thing they mentioned last time."],say:["What have you been into lately?","Want to do that again?"]},
  {id:"partner",name:"my partner",bond:["companion","pal"],ways:["Plan one thing just for fun, with no errands attached.","Take turns picking, and try the other person's pick all the way.","Ask about something from before you met."],say:["What did you do all day when you were eight?","What have we not done in a long time?"]},
  {id:"new",name:"someone new",bond:["pal","associate"],ways:["Ask about what they like before what they do.","Look for one thing in common. One is enough to start.","Let it be a nice talk. It doesn't have to turn into a friendship."],say:["What do you do when nobody needs anything from you?","How did you get into that?"]},
+ {id:"relative",name:"a family member",bond:["companion","pal"],ways:["Ask for a family story you haven't heard.","Learn a family game or recipe, or make up a new one.","Give them some time that's just the two of you."],say:["What was our family like when you were little?","What should we do every time we see each other?"]},
+ {id:"teacher",name:"my teacher",bond:["ally"],ways:["Tell them one thing you like, so they can use it in class.","Ask what they liked when they were your age.","Tell them when something helped."],say:["Can I show you something I made?","What did you like to play when you were a kid?"]},
  {id:"self",name:"myself",bond:["companion"],ways:["List what you did as a kid when nobody told you what to do.","Pick one and do it badly, on purpose, for ten minutes.","Notice what makes you forget to check the time."],say:["What did I love before I worried about being good at it?","What would I do today if it didn't have to be useful?"]}
-];
-/* your role: what to keep in mind because of it. who = the choices that go with it (the rest are greyed out).
-   off:true hides a role; take it out to bring the role back */
-const ROLE=[
- {id:"staff",who:["student","class","coworker","team","family","new","self"],name:"a teacher or staff member",note:"With students, you have more power, so let them choose and let them say no. With adults, ask before you advise."},
- {id:"parent",who:["child","partner","friend","new","self"],name:"a parent or caregiver",note:"Kids notice when play turns into a lesson. Follow their lead and save the teaching for later."},
- {id:"student",off:true,who:["friend","new","self"],name:"a student",note:"You can ask to join, and you can say \"not right now.\" Both are okay."},
- {id:"lead",who:["coworker","team","student","family","new","self"],name:"a leader or supervisor",note:"People may say yes because you're in charge. Go first, share something real, and make it easy to skip."},
- {id:"friend",who:["friend","partner","new","self"],name:"a friend or family member",note:"You may already know each other well. Ask anyway, because people change."}
 ];
 /* four kinds of connection, from the podcast episode, in our own words */
 const BOND=[
@@ -56,7 +64,7 @@ const PLAY=[
 const POD={title:"The Four Kinds of Connections We Need",url:"https://podcasts.apple.com/us/podcast/the-four-kinds-of-connections-we-need/id1730985049?i=1000793834927"};
 
 /* ---------- what this device remembers ---------- */
-const CN0=()=>({who:"student",role:"staff",name:"",ppl:[{n:"",a:{},s:{}},{n:"",a:{},s:{}}],mode:"list",cur:0,step:0,chk:[]});
+const CN0=()=>({me:"",them:"",rel:"",name:"",ppl:[{n:"",a:{},s:{}},{n:"",a:{},s:{}}],mode:"list",cur:0,step:0,chk:[]});
 let CN=CN0();try{const v=JSON.parse(localStorage.getItem("thrivePlay"));if(v&&Array.isArray(v.ppl)&&v.ppl.length)CN=Object.assign(CN0(),v)}catch(e){}
 const cnSave=()=>lset("thrivePlay",JSON.stringify(CN));
 let cnMsg="",cnShare=-1,cnClear=false;
@@ -104,29 +112,48 @@ function cnMatch(){
 
 /* ---------- the page ---------- */
 const cnB=(act,lab,cls="btn",x="")=>`<button type="button" class="${cls}" data-cn="${act}"${x}>${lab}</button>`;
+/* which "how I know them" choices go with the ages picked; the rest are greyed out */
+const cnKid=a=>a==="child"||a==="teen";
+function cnRelOK(c){const m=CN.me,t=CN.them,mk=cnKid(m),tk=cnKid(t);
+  if(c==="self")return true;
+  if(c==="relative")return true;
+  if(c==="teacher")return mk&&!tk;
+  if(c==="class")return tk||!t;
+  if(c==="student")return !mk&&(tk||!t||t==="young");
+  if(c==="child")return !mk&&t!=="older";
+  if(c==="friend"||c==="new")return !m||!t||mk===tk;
+  return !mk&&!tk;                                   /* coworker, team, a student's family, partner: adults only */
+}
+const cnPair=()=>{const o=AGE.map(a=>a.id),m=o.indexOf(CN.me),t=o.indexOf(CN.them);return m===t?"same":m<t?"up":cnKid(CN.them)&&!cnKid(CN.me)?"lead":"down"};
+const cnBlank=()=>CN.name.trim()||(CN.rel==="self"?"myself":(BY["age-"+CN.them]||BY["who-"+CN.rel]||{}).name||"____");
 function connectPage(){
   cnImport();
   if(CN.mode==="paper")return cnPaper();
-  const r=BY["role-"+CN.role]||D.role[0],fits=r.who||D.who.map(x=>x.code);CN.role=r.code;if(!fits.includes(CN.who))CN.who=fits[0];
-  const w=BY["who-"+CN.who]||D.who[0],me=w.code==="self";
-  const pick=(l,k)=>D[l].map(x=>`<button type="button" class="chip${CN[k]===x.code?" on":""}" data-cn="${k}" data-v="${x.code}" aria-pressed="${CN[k]===x.code}"${l==="who"&&!fits.includes(x.code)?' aria-disabled="true"':""}>${F(x,"name")}</button>`).join("");
-  return `<div class="cn-x cn-top" data-pe="v.cn-top"><h2>Connect to <span class="cn-blank" id="cnblank">${esc(CN.name.trim()||w.name)}</span></h2>
+  const me=BY["age-"+CN.me],them=BY["age-"+CN.them],w=BY["who-"+CN.rel];
+  const pick=(l,k,ok)=>D[l].map(x=>`<button type="button" class="chip${CN[k]===x.code?" on":""}" data-cn="${k}" data-v="${x.code}" aria-pressed="${CN[k]===x.code}"${ok&&!ok(x.code)?' aria-disabled="true"':""}>${F(x,"name")}${x.yrs?` <span class="cn-yr">${F(x,"yrs")}</span>`:""}</button>`).join("");
+  const col=(h,x,f)=>`<div><h4>${h}</h4><ul>${x[f].map((_,j)=>`<li>${F(x,f+"."+j)}</li>`).join("")}</ul></div>`;
+  const self=CN.rel==="self",pr=me&&them&&BY["pair-"+cnPair()];
+  const tips=!me&&!them&&!w?`<p class="muted">Pick at least one choice above to see ways to connect.</p>`:`
+    ${them?`<div class="cn-ways" data-pe="v.cn-a-${them.code}">${col("Ways to connect",them,"ways")}${col("Try saying",them,"say")}${me?`<div><h4>Your part</h4><p>${F(me,"me")}</p></div>`:""}</div>`:me&&!self?`<div class="cn-ways" data-pe="v.cn-m-${me.code}"><div><h4>Your part</h4><p>${F(me,"me")}</p></div></div>`:""}
+    ${pr?`<p class="cn-note" data-pe="v.cn-pn-${pr.code}"><b>${F(pr,"name")}:</b> ${F(pr,"note")}</p>`:""}
+    ${w?`<div class="cn-ways" data-pe="v.cn-w-${w.code}">${col(self?"Ways to connect with yourself":`More ideas for ${esc(w.name)}`,w,"ways")}${col(self?"Ask yourself":"Try saying",w,"say")}<div><h4>Usually a good fit</h4><p>${w.bond.map(b=>`<b>${esc(get("bond",b).name)}:</b> ${esc(get("bond",b).link)}`).join("<br>")}</p></div></div>`:""}`;
+  return `<div class="cn-x cn-top" data-pe="v.cn-top"><h2>Connect to <span class="cn-blank" id="cnblank">${esc(cnBlank())}</span></h2>
   <p>Fill in the blank to get ways to connect. Then use Play match to find what you have in common, starting with how you played as kids.</p>
   <div class="btns" data-pe="v.cn-jump"><button type="button" class="btn" data-cnto="cnplay">Go to Play match</button><button type="button" class="btn alt" data-cnto="cnkinds">Kinds of connection</button><button type="button" class="btn alt" data-cnto="cnprops">What makes it play</button></div></div>
   <section class="card cn-x" data-pe="v.cn-fill"><h3>Fill in the blanks</h3>
-    <div class="cn-q" data-pe="v.cn-role"><b>I am</b><div class="cn-chips">${pick("role","role")}</div></div>
-    <div class="cn-q" data-pe="v.cn-who"><b>I want to connect to</b><div class="cn-chips">${pick("who","who")}</div></div>
+    <p class="muted" data-pe="v.cn-how">Fill in one or both. Tap a choice again to clear it.</p>
+    <div class="cn-q" data-pe="v.cn-me"><b>I am</b><div class="cn-chips">${pick("age","me")}</div></div>
+    <div class="cn-q" data-pe="v.cn-them"><b>I want to connect to</b><div class="cn-chips">${pick("age","them")}</div></div>
+    <div class="cn-q" data-pe="v.cn-rel"><b>How I know them (optional)</b><div class="cn-chips cn-sm">${pick("who","rel",cnRelOK)}</div></div>
     <label class="cn-name"><b>Put a name in the blank (optional)</b><input type="text" id="cnname" maxlength="40" autocomplete="off" placeholder="First name or nickname" value="${esc(CN.name)}"></label>
-    <div class="cn-ways" data-pe="v.cn-w-${w.code}"><div><h4>Ways to connect</h4><ul>${w.ways.map((_,j)=>`<li>${F(w,"ways."+j)}</li>`).join("")}</ul></div>
-      <div><h4>${me?"Ask yourself":"Try saying"}</h4><ul>${w.say.map((_,j)=>`<li>${F(w,"say."+j)}</li>`).join("")}</ul></div>
-      <div><h4>Usually a good fit</h4><p>${w.bond.map(b=>`<b>${esc(get("bond",b).name)}:</b> ${esc(get("bond",b).link)}`).join("<br>")}</p></div></div>
-    ${me?"":`<p class="cn-note" data-pe="v.cn-rn-${r.code}"><b>Because you're ${esc(r.name)}:</b> ${F(r,"note")}</p>`}
+    ${tips}
+    <p class="muted" data-pe="v.cn-agen">Age is only a starting point. Go by the person, not the number.</p>
   </section>
   <section class="sec cn-x" id="cnkinds" tabindex="-1" data-pe="v.cn-kinds"><h2>What connection means</h2>
     <div class="quote" data-pe="v.cn-def"><p class="cn-def">"the energy that exists between people when they feel seen, heard, and valued"</p>
       <p>That's how Brené Brown defines connection. She adds two more parts: both people can give and take without being judged, and the relationship leaves them stronger.</p><p class="muted">Brown, B. (2021). <i>Atlas of the Heart</i>, p. 169.</p></div>
     <p>Not every connection has to be a close one. Each kind below does something different, and one person can be more than one kind.</p>
-    <div class="grid cn-four" data-pe="v.cn-bonds">${D.bond.map(b=>`<div class="card${w.bond.includes(b.code)?" cn-fit":""}" ${key(b)}>${F(b,"name","h3")}${F(b,"link","p")}<p><b>For example:</b> ${F(b,"ex")}</p><p><b>To build it:</b> ${F(b,"grow")}</p></div>`).join("")}</div>
+    <div class="grid cn-four" data-pe="v.cn-bonds">${D.bond.map(b=>`<div class="card${w&&w.bond.includes(b.code)?" cn-fit":""}" ${key(b)}>${F(b,"name","h3")}${F(b,"link","p")}<p><b>For example:</b> ${F(b,"ex")}</p><p><b>To build it:</b> ${F(b,"grow")}</p></div>`).join("")}</div>
     <p class="muted" data-pe="v.cn-cr1">The four kinds come from Adam Grant's book <i>Vibe</i>, as he and Brené Brown discuss in <a href="${POD.url}" target="_blank" rel="noopener">${POD.title}</a>, <i>The Curiosity Shop</i> podcast (October 8, 2026). The descriptions and examples here are in our own words.</p></section>
   <section class="sec cn-x" id="cnprops" tabindex="-1" data-pe="v.cn-props"><h2>What makes it play</h2>
     <p>Play has seven properties. Use them to build something playful, or to spot play that's already happening.</p>
@@ -208,7 +235,8 @@ document.addEventListener("click",e=>{
   if(b.getAttribute("aria-disabled")==="true")return;
   const a=b.dataset.cn,i=+b.dataset.i,p=CN.ppl[CN.cur],n=D.play.length;
   if(a!=="clear")cnClear=false;if(a!=="share"&&a!=="copy")cnShare=-1;
-  if(a==="who"||a==="role"){CN[a]=b.dataset.v;cnSave();const y=scrollY;route();scrollTo(0,y);const f=document.querySelector(`[data-cn="${a}"][data-v="${b.dataset.v}"]`);if(f)f.focus({preventScroll:true});return}
+  if(a==="me"||a==="them"||a==="rel"){const v=b.dataset.v;CN[a]=CN[a]===v?"":v;
+    if(a==="rel"&&CN.rel==="self")CN.them="";if(a==="them"&&CN.them&&CN.rel==="self")CN.rel="";if(CN.rel&&!cnRelOK(CN.rel))CN.rel="";cnSave();const y=scrollY;route();scrollTo(0,y);const f=document.querySelector(`[data-cn="${a}"][data-v="${b.dataset.v}"]`);if(f)f.focus({preventScroll:true});return}
   if(a==="mark"){const k=b.dataset.k,v=+b.dataset.v;p.a[k]=(p.a[k]||0)^v;if(!p.a[k])delete p.a[k];b.setAttribute("aria-pressed",!!((p.a[k]||0)&v));cnSave();return}
   if(a==="side"){p.s[b.dataset.k]=b.dataset.v;b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));cnSave();return}
   if(a==="copy"){const t=document.getElementById("cnlink");t.focus();t.select();const ok=()=>{b.textContent="Copied"};navigator.clipboard?navigator.clipboard.writeText(t.value).then(ok,()=>{if(document.execCommand("copy"))ok()}):document.execCommand("copy")&&ok();return}
@@ -229,7 +257,7 @@ document.addEventListener("click",e=>{
   cnDraw(["go","next","back","result","list"].includes(a));
 });
 document.addEventListener("input",e=>{const t=e.target;
-  if(t.id==="cnname"){CN.name=t.value;document.getElementById("cnblank").textContent=t.value.trim()||(BY["who-"+CN.who]||D.who[0]).name;cnSave()}
+  if(t.id==="cnname"){CN.name=t.value;document.getElementById("cnblank").textContent=cnBlank();cnSave()}
   else if(t.dataset&&t.dataset.cnn){CN.ppl[+t.dataset.cnn].n=t.value;cnSave()}
   else if(t.dataset&&t.dataset.cnk){const k=t.dataset.cnk;CN.chk=CN.chk.filter(c=>c!==k).concat(t.checked?k:[]);cnSave();document.getElementById("cnscore").innerHTML=cnScore(CN.chk.length)}
 });

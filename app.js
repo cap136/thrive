@@ -17,7 +17,7 @@ seed("comp",COMPETENCIES,x=>"comp-"+x.id);seed("std",STANDARDS,x=>"std-"+x.id);s
 seed("strat",STRATEGIES,x=>"strat-"+x.id);seed("buddy",BUDDIES,x=>"buddy-"+x.id);seed("needs",NEEDS,x=>"needs-"+x.id);seed("aud",AUDIENCES,x=>"aud-"+x.id);
 seed("res",RESOURCES,x=>"res-"+slug(x.title));seed("book",BOOKS,x=>"book-"+slug(x.title));seed("read",RELATED_READS,x=>"read-"+slug(x.title));
 seed("media",MEDIA,x=>"media-"+slug(x.title));seed("calm",CALM,x=>"calm-"+slug(x.title));
-seed("who",WHO,x=>"who-"+x.id);seed("role",ROLE.filter(x=>!x.off),x=>"role-"+x.id);seed("bond",BOND,x=>"bond-"+x.id);seed("prop",PROP,x=>"prop-"+x.id);seed("play",PLAY,x=>"play-"+x.id);   /* connect.js */
+seed("who",WHO,x=>"who-"+x.id);seed("age",AGE,x=>"age-"+x.id);seed("pair",PAIR,x=>"pair-"+x.id);seed("bond",BOND,x=>"bond-"+x.id);seed("prop",PROP,x=>"prop-"+x.id);seed("play",PLAY,x=>"play-"+x.id);   /* connect.js */
 SEED.media.forEach(m=>{m.aud=(m.age==="Adults"?["adult","teacher"]:["student","parent","teacher"]).concat(m.also||[]).filter((x,i,a)=>a.indexOf(x)===i)});
 
 /* D = starting content with her changes on top */
@@ -143,7 +143,7 @@ function start(){
       body:media.length?`<p class="muted">Pick a group:</p><div class="gol">${tally(media,m=>m.age).map(([k,n])=>go("#media","media.age="+k,"For "+k.toLowerCase(),n)).join("")}${media.some(m=>m.best)?go("#media","media.best=1","\"Doing their best\" stories",media.filter(m=>m.best).length):""}</div>`+more("#media","See them all"):rows([])}),
     cat({id:"talk",n:D.std.reduce((n,s)=>n+s.talk.length,0),unit:"phrases",inside:"phrases for all 5 areas, A to E",color:"#f9a3af",title:"Ways to talk about it",label:"Ways to talk about it",desc:p("Words to use with kids, with staff and with yourself when things are hard."),
       body:`<p class="muted">One to try for each area:</p>`+rows(D.comp.map(c=>{const s=D.std.find(x=>x.code[0]===c.code&&x.talk.length);return s?`<b>${esc(c.name)}</b>${F(s,"talk.0","div")}`:""}).filter(Boolean))+more("#talk","See every phrase")}),
-    cat({id:"connect",n:D.who.length,unit:"ways",inside:"ways to connect by relationship and role, four kinds of connection, seven properties of play, and the Play match activity",color:"#f3c19b",title:"Connect to ____",label:"Connect to someone",desc:p("Fill in the blank, then find out what you have in common."),
+    cat({id:"connect",n:D.age.length,unit:"age groups",inside:"ways to connect by age group and relationship, four kinds of connection, seven properties of play, and the Play match activity",color:"#f3c19b",title:"Connect to ____",label:"Connect to someone",desc:p("Fill in the blank, then find out what you have in common."),
       body:`<p>Play match is for 2 to 4 people. Each person marks what they loved as a kid and what they like now. You see where you overlap and get things to do together.</p>`+more("#connect","Open Connect to ____")})];
   return `<div class="intro" data-pe="v.intro"><h2>Tools for feelings, thinking skills and getting along</h2>
     <p>Thrive Bank starts with Ohio's K-2 social-emotional learning (SEL) standards. Each one is matched to what's behind it, and to lessons, videos, books and words you can use.</p>
