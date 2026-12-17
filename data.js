@@ -209,6 +209,7 @@ const RESOURCES = [
   { title: "SEL 3-5", type: "Slides", url: "https://www.canva.com/d/uq4rrNcamWBwega", aud: ["teacher"], std: ["*"], note: "Grades 3-5 SEL resource deck." },
   { title: "The Regulated Brain (grown-up version)", type: "Training", url: "https://www.canva.com/d/yYah6oev3cCX33o", aud: ["teacher","parent","adult"], std: ["A1","B1","B3","C1","D3","E4"], ef: ["EC","ST","RI"], strat: ["breath","meta"], note: "Brain parts, flipped lid → calm brain, stress cycle." },
   { title: "Relaxed & Regulated: Kids' Edition", type: "Slides", url: "https://www.canva.com/d/plAdZ8SVn0hi4xc", aud: ["student","parent"], std: ["A1","B1","B3","C1","C4","D3"], ef: ["EC","RI","GP"], strat: ["breath","reframe"], note: "Meet the parts of the brain (the Brain Buddies), with Bluey/Pixar examples on every page." },
+  { title: "The Four Kinds of Connections We Need", type: "Podcast", url: "https://podcasts.apple.com/us/podcast/the-four-kinds-of-connections-we-need/id1730985049?i=1000793834927", aud: ["adult","teacher","parent"], std: ["C1","D1","D2"], note: "Brené Brown and Adam Grant on The Curiosity Shop (October 8, 2026). Goes with the Connect to ____ page." },
   { title: "Brain Games", type: "Game", url: "https://cap136.github.io/brain-games/", aud: ["student","adult","teacher"], std: ["A1","B1","C1","C4"], strat: ["meta"], note: "Interactive games built from The Regulated Brain (grown-up + kids versions)." },
   { title: "PATHS Extended", type: "Game", url: "https://cap136.github.io/paths-extended/", aud: ["student","teacher"], std: ["A1","B1","C1","D1","D3","E1"], note: "Games, whole-class activities & worksheets for PATHS Units 1-10." },
   { title: "made4u adapted worksheets", type: "Printable", url: "https://cap136.github.io/made4u/", aud: ["teacher","nd"], std: ["A2","B2"], note: "Same activity printed at different levels with worksheet profiles." },
@@ -273,6 +274,8 @@ const RELATED_READS = [
   { title: "Permission to Feel", author: "Marc Brackett", why: "RULER and the Meta-Moment strategy.", std: ["A1","B1"] },
   { title: "The Whole-Brain Child", author: "Dan Siegel & Tina Payne Bryson", why: "Flipping your lid; connect & redirect.", std: ["B1","D3"] },
   { title: "What Happened to You?", author: "Bruce Perry & Oprah Winfrey", why: "Regulate, relate, reason; behavior as adaptation.", best: true, std: ["B1","A3"] },
+  { title: "Vibe", author: "Adam Grant", why: "The four kinds of connection on the Connect to ____ page.", std: ["D1","D2"] },
+  { title: "Play", author: "Stuart Brown & Christopher Vaughan", why: "The seven properties of play on the Connect to ____ page.", std: ["A2","D2"] },
   { title: "Lost at School", author: "Ross Greene", why: "The Explosive Child's ideas for schools.", best: true, std: ["D3","E1"] }
 ];
 
