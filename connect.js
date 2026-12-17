@@ -34,12 +34,12 @@ const PAIR=[
 ];
 /* optional: how you know them. bond = the kinds of connection that usually fit */
 const WHO=[
- {id:"student",name:"a student",bond:["pal","ally"],ways:["Spend two minutes a day on something they care about, with no teaching in it.","Let them be the expert. Ask them to show you how their game, drawing or fact works.","Join what they're already doing before you ask them to join you."],say:["Show me how you did that.","You know a lot about this. What should I learn first?"]},
+ {id:"student",name:"a student",bond:["pal","ally"],ways:["Spend two minutes a day on something they care about, with no teaching in it.","Find one thing you have in common, and bring it up.","Join what they're already doing before you ask them to join you."],say:["I saw you working on that. How did you do it?","You know a lot about this. What should I learn first?"]},
  {id:"class",name:"my whole class",bond:["ally","pal"],ways:["Put answers on the wall so classmates can find their matches.","Pick one class goal everybody helps with.","Give the group a short bit of free play and watch who joins whom."],say:["Who else likes this? Look around.","What could we only do if we all did it together?"]},
  {id:"coworker",name:"a coworker",bond:["associate","ally"],ways:["Find one thing you both want for the same student, and start there.","Ask what would make their day easier, then do one small piece of it.","Trade one thing about yourself that has nothing to do with work."],say:["What are you hoping happens for this student?","What's something you like that nobody at work knows about?"]},
  {id:"team",name:"my team",bond:["ally","associate"],ways:["Say the shared goal out loud, and check that everyone means the same thing.","Ask each person what they like doing most, then split up the work that way.","Start a meeting with one Play match question."],say:["What do we all want here?","Which part of this would you pick if it were up to you?"]},
  {id:"family",name:"a student's family",bond:["ally","associate"],ways:["Share one good, specific thing about their child before anything else.","Ask what their child plays at home. Use it at school.","Ask how and when they like to hear from you."],say:["What does your child love doing at home?","What are you hoping for this year?"]},
- {id:"child",name:"my own child",bond:["companion","pal"],ways:["Give them ten minutes where they pick the game and you follow.","Play something you loved at their age.","Notice out loud what they enjoy, without turning it into a lesson."],say:["You pick. I'll follow you.","This was my favorite thing when I was little. Want to try it?"]},
+ {id:"child",name:"my own child",bond:["companion","pal"],ways:["Set a regular time that's just for the two of you.","Play something you loved at their age.","Notice out loud what they enjoy, without turning it into a lesson."],say:["You pick. I'll follow you.","This was my favorite thing when I was little. Want to try it?"]},
  {id:"friend",name:"a friend",bond:["pal","companion"],ways:["Do something side by side. Talking is often easier that way.","Bring back something you used to do together.","Ask about the thing they mentioned last time."],say:["What have you been into lately?","Want to do that again?"]},
  {id:"partner",name:"my partner",bond:["companion","pal"],ways:["Plan one thing just for fun, with no errands attached.","Take turns picking, and try the other person's pick all the way.","Ask about something from before you met."],say:["What did you do all day when you were eight?","What have we not done in a long time?"]},
  {id:"new",name:"someone new",bond:["pal","associate"],ways:["Ask about what they like before what they do.","Look for one thing in common. One is enough to start.","Let it be a nice talk. It doesn't have to turn into a friendship."],say:["What do you do when nobody needs anything from you?","How did you get into that?"]},
@@ -78,7 +78,7 @@ const PLAY=[
 const POD={title:"The Four Kinds of Connections We Need",url:"https://podcasts.apple.com/us/podcast/the-four-kinds-of-connections-we-need/id1730985049?i=1000793834927"};
 
 /* ---------- what this device remembers ---------- */
-const CN0=()=>({me:"",them:"",rel:"",tab:"ideas",ppl:[{n:"",a:{},s:{}},{n:"",a:{},s:{}}],mode:"list",cur:0,step:0,chk:[]});
+const CN0=()=>({me:"",them:"",rel:"",tab:"ideas",view:"cards",ppl:[{n:"",a:{},s:{}},{n:"",a:{},s:{}}],mode:"list",cur:0,step:0,chk:[]});
 let CN=CN0();try{const v=JSON.parse(localStorage.getItem("thrivePlay"));if(v&&Array.isArray(v.ppl)&&v.ppl.length)CN=Object.assign(CN0(),v)}catch(e){}
 const cnShut=()=>{if(CN.mode==="paper")CN.mode="list"};cnShut();window.addEventListener("hashchange",cnShut);   /* coming back never opens on the paper copy */
 const cnSave=()=>lset("thrivePlay",JSON.stringify(CN));
@@ -128,16 +128,43 @@ function cnMatch(){
 /* ---------- slides: one idea at a time, grouped by color ----------
    Every slide is on the page, so printing, See all and Edit page show them together. */
 const DK={},DKALL={};
+/* the back of a slide. resources: a book or related read from the bank, a standard, or the podcast */
+function cnRes(k){
+  if(k==="pod")return `<a class="cn-r" href="${POD.url}" target="_blank" rel="noopener">Podcast: ${POD.title}</a>`;
+  const x=BY[k];if(!x||x.gone)return "";
+  if(k.startsWith("std-"))return `<a class="cn-r" href="#standard-${x.code}">Standard ${x.code}: more tools and phrases</a>`;
+  if(k.startsWith("book-"))return [[x.training,"training slides"],[x.web,"website"],[x.pod,"podcast"]].filter(u=>link(u[0])).slice(0,2).map(([u,n])=>`<a class="cn-r" href="${esc(link(u))}" target="_blank" rel="noopener">${esc(x.title)}: ${n}</a>`).join("");
+  return `<span class="cn-r">Book: ${esc(x.title)}, ${esc(x.author)}</span>`;
+}
+const cnLab=y=>/^(def|fit|bond|prop|pair)/.test(y)?"Why it matters":"Why it works";
+const cnHasWhy=y=>!!(y&&BY["why-"+y]);
+function cnWhy(y){const w=BY["why-"+y];
+  return `${F(w,"text","p")}<h5>Research</h5>${w.src.length?`<ul>${w.src.map(k=>`<li>${esc(SRC[k].found)} <a href="${SRC[k].url}" target="_blank" rel="noopener">${esc(SRC[k].by)}</a></li>`).join("")}</ul>`:`<p class="muted">No study listed for this one.${cnLab(y)==="Why it works"?" It's a practical tip.":""}</p>`}${w.res.length?`<h5>Resources</h5><div class="cn-rs">${w.res.map(cnRes).join("")}</div>`:""}`}
+/* the same ideas as plain lists, all on one page */
+function cnText(id,sl,flow){
+  const why=x=>cnHasWhy(x.y)?`<details class="cn-wd"><summary>${cnLab(x.y)}</summary><div>${cnWhy(x.y)}</div></details>`:"";
+  if(flow)return `<div class="cn-text" data-pe="v.tx-${id}">${sl.map(x=>`<div class="cn-tb" data-pe="v.sl-${x.pe}">${x.k?`<h3>${esc(x.k)}</h3>`:""}${x.h}</div>`).join("")}</div>`;
+  const of=x=>x.g==="p"?"p":x.k||x.g;
+  const gs=[...new Set(sl.map(of))];
+  return `<div class="cn-text" data-pe="v.tx-${id}">${gs.map(g=>{const a=sl.filter(x=>of(x)===g),one=a.length===1;return `<div class="cn-tg">${g==="p"?"":`<h3>${esc(g)}</h3>`}<ul${one?' class="one"':""}>${a.map(x=>`<li data-pe="v.sl-${x.pe}">${x.k&&x.k!==g?`<b class="cn-tk">${esc(x.k)}</b>`:""}${x.h}${why(x)}</li>`).join("")}</ul></div>`}).join("")}</div>`;
+}
 function cnDeck(id,sl,flow){
+  if(CN.view==="text")return cnText(id,sl,flow);
   const n=sl.length,at=DK[id]=Math.max(0,Math.min(DK[id]||0,n-1)),gs=[...new Set(sl.map(x=>x.g))];
   return `<div class="cn-deck${flow?" flow":""}${DKALL[id]?" all":""}" data-dk="${id}" data-pe="v.dk-${id}">
   ${gs.length>1?`<div class="cn-groups" role="group" aria-label="Jump to" data-pe="v.dkg-${id}">${gs.map(g=>{const f=sl.findIndex(x=>x.g===g),c=sl.filter(x=>x.g===g).length;return `<button type="button" data-dkto="${f}" data-g="${esc(g)}" aria-pressed="${sl[at].g===g}" style="--c:${sl[f].c}">${esc(g)}${c>1?` <span>${c}</span>`:""}</button>`}).join("")}</div>`:""}
-  <div class="cn-slides" data-pe="v.dks-${id}">${sl.map((x,i)=>`<div class="cn-slide${i===at?" on":""}" data-g="${esc(x.g)}" data-pe="v.sl-${x.pe}" style="--c:${x.c}">${x.k===""?"":`<div class="cn-kick">${esc(x.k||x.g)}</div>`}<div class="cn-sb">${x.h}</div></div>`).join("")}</div>
+  <div class="cn-slides" data-pe="v.dks-${id}">${sl.map((x,i)=>{const two=cnHasWhy(x.y),kick=x.k===""?"":`<div class="cn-kick">${esc(x.k||x.g)}</div>`,front=`${kick}<div class="cn-sb">${x.h}</div>`;
+    return `<div class="cn-slide${i===at?" on":""}${two?" two":""}" data-g="${esc(x.g)}" data-pe="v.sl-${x.pe}" style="--c:${x.c}">${two?`<div class="cn-flip"><div class="cn-face cn-front">${front}<button type="button" class="cn-turn" data-turn>Flip: ${cnLab(x.y).toLowerCase()}</button></div><div class="cn-face cn-back" inert><div class="cn-kick">${cnLab(x.y)}</div><div class="cn-sb cn-why">${cnWhy(x.y)}</div><button type="button" class="cn-turn" data-turn>Flip back</button></div></div>`:front}</div>`}).join("")}</div>
   <div class="cn-dnav" data-pe="v.dkn-${id}"><button type="button" class="btn alt" data-dkgo="-1"${at?"":" disabled"}>Back</button><span class="cn-count" role="status">${at+1} of ${n}</span><button type="button" class="btn" data-dkgo="1"${at<n-1?"":" disabled"}>Next</button><button type="button" class="cn-all" data-dkall aria-pressed="${!!DKALL[id]}">${DKALL[id]?"One at a time":"See all"}</button></div></div>`;
 }
+function cnTurn(s,on){const b=s.querySelector(".cn-back");if(!b)return;s.classList.toggle("flipped",on);b.inert=!on;s.querySelector(".cn-front").inert=on}
+/* flip with the button, or by tapping anywhere on the slide that isn't a link */
+document.addEventListener("click",e=>{const s=e.target.closest(".cn-slide.two");if(!s||(window.PageEditor&&PageEditor.isOn()))return;
+  const btn=e.target.closest("[data-turn]");if(!btn&&(e.target.closest("a,button,input,label,summary")||String(getSelection()||"")))return;
+  const on=!s.classList.contains("flipped");cnTurn(s,on);if(btn)s.querySelector(on?".cn-back .cn-turn":".cn-front .cn-turn").focus({preventScroll:true})});
 function cnGo(d,i){
   const id=d.dataset.dk,sl=[...d.querySelectorAll(".cn-slide")];i=Math.max(0,Math.min(i,sl.length-1));DK[id]=i;
-  sl.forEach((x,j)=>x.classList.toggle("on",j===i));
+  sl.forEach((x,j)=>{x.classList.toggle("on",j===i);if(!DKALL[id])cnTurn(x,false)});
   d.querySelectorAll("[data-dkto]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===sl[i].dataset.g));
   d.querySelector(".cn-count").textContent=(i+1)+" of "+sl.length;
   d.querySelector('[data-dkgo="-1"]').disabled=!i;d.querySelector('[data-dkgo="1"]').disabled=i===sl.length-1;
@@ -176,30 +203,32 @@ function connectPage(){
   const me=BY["age-"+CN.me],them=BY["age-"+CN.them],w=BY["who-"+CN.rel];
   const pick=(l,k,ok)=>D[l].filter(x=>!ok||ok(x.code)).map(x=>`<button type="button" class="chip${CN[k]===x.code?" on":""}" data-cn="${k}" data-v="${x.code}" aria-pressed="${CN[k]===x.code}">${F(k==="them"?cnCall(x.code):x,"name")}${x.yrs?` <span class="cn-yr">${F(x,"yrs")}</span>`:""}</button>`).join("");
   const self=CN.rel==="self",pr=me&&them&&BY["pair-"+cnPair()],sl=[],tp=them&&cnTips();
-  const add=(g,c,pe,h,k)=>sl.push({g,c,pe,h,k}),big=(x,f,q)=>`<p class="cn-bigt">${q?'"':""}${F(x,f)}${q?'"':""}</p>`,G="#8fd3bd",Y="#ffd37e",P="#c9b8ea",B="#a9c8ea";
+  const add=(g,c,pe,h,k,y)=>sl.push({g,c,pe,h,k:k||undefined,y:y||pe}),big=(x,f,q)=>`<p class="cn-bigt">${q?'"':""}${F(x,f)}${q?'"':""}</p>`,G="#8fd3bd",Y="#ffd37e",P="#c9b8ea",B="#a9c8ea";
   const forW=w&&!self&&them?", for "+w.name:"";
   if(tp)tp.ways.forEach((_,j)=>add("Try this",G,tp.id+"-w"+j,big(tp,"ways."+j)));
   if(w)w.ways.forEach((_,j)=>add("Try this",G,w.id+"-w"+j,big(w,"ways."+j),"Try this"+forW));
-  if(tp)tp.say.forEach((_,j)=>add("Say this",Y,tp.id+"-s"+j,big(tp,"say."+j,1)));
-  if(w)w.say.forEach((_,j)=>add(self?"Ask yourself":"Say this",Y,w.id+"-s"+j,big(w,"say."+j,1),self?"Ask yourself":"Say this"+forW));
+  if(tp)tp.say.forEach((_,j)=>add("Say this",Y,tp.id+"-s"+j,big(tp,"say."+j,1),"",tp.id+"-s"));
+  if(w)w.say.forEach((_,j)=>add(self?"Ask yourself":"Say this",Y,w.id+"-s"+j,big(w,"say."+j,1),self?"Ask yourself":"Say this"+forW,w.id+"-s"));
   if(me&&!self)add("Your part",P,me.id+"-me",big(me,"me"));
   if(pr)add("Keep in mind",B,pr.id,`<h3>${F(pr,"name")}</h3>`+big(pr,"note"));
-  if(w)add("Keep in mind",B,w.id+"-fit",`<h3>This is usually a good fit</h3>${w.bond.map(b=>`<p class="cn-bigt"><b>${esc(get("bond",b).name)}:</b> ${esc(get("bond",b).link)}</p>`).join("")}`);
+  if(w)add("Keep in mind",B,w.id+"-fit",`<h3>This is usually a good fit</h3>${w.bond.map(b=>`<p class="cn-bigt"><b>${esc(get("bond",b).name)}:</b> ${esc(get("bond",b).link)}</p>`).join("")}`,"","fit");
   const T=[["ideas","Ways to connect"],["kinds","Kinds of connection"],["play","What makes it play"],["match","Play match"]],on=T.some(t=>t[0]===CN.tab)?CN.tab:"ideas";
-  const tab=(k,h)=>`<section class="cn-tab${on===k?" on":""}${k==="match"?"":" cn-x"}" id="${k==="match"?"cnplay":"cn"+k}" tabindex="-1" data-pe="v.cn-t-${k}">${h}</section>`;
-  return `<div class="cn-x cn-top" data-pe="v.cn-top"><h2>Connect to <span class="cn-blank" id="cnblank">${esc(cnBlank())}</span></h2>
+  const tab=(k,h)=>`<section class="cn-tab${on===k||CN.view==="text"?" on":""}${k==="match"?"":" cn-x"}" id="${k==="match"?"cnplay":"cn"+k}" tabindex="-1" data-pe="v.cn-t-${k}">${CN.view==="text"?`<h2>${T.find(t=>t[0]===k)[1]}</h2>`:""}${h}</section>`;
+  return `<div class="cn-x cn-top" data-pe="v.cn-top"><div class="cn-hd" data-pe="v.cn-hd"><h2>Connect to <span class="cn-blank" id="cnblank">${esc(cnBlank())}</span></h2>
+  <div class="cn-vw" data-pe="v.cn-vw"><span role="group" aria-label="How to show this page">${[["cards","Cards"],["text","Text only"]].map(([v,n])=>`<button type="button" data-cn="view" data-v="${v}" aria-pressed="${CN.view===v}">${n}</button>`).join("")}</span>${CN.view==="text"?`<button type="button" class="cn-all" data-cn="whys">Open all the reasons</button>`:""}</div></div>
   <div class="cn-tabs" role="group" aria-label="Parts of this page" data-pe="v.cn-tabs">${T.map(([k,n])=>`<button type="button" data-cn="tab" data-v="${k}" aria-pressed="${on===k}">${n}</button>`).join("")}</div></div>
   ${tab("ideas",`<div class="card cn-fill" data-pe="v.cn-fill"><p class="muted" data-pe="v.cn-how">Fill in one or both. Tap a choice again to clear it.</p>
     <div class="cn-q" data-pe="v.cn-me"><b>I am</b><div class="cn-chips">${pick("age","me")}</div></div>
     <div class="cn-q" data-pe="v.cn-them"><b>I want to connect to</b><div class="cn-chips">${pick("age","them")}</div></div>
     <div class="cn-q" data-pe="v.cn-rel"><b>How I know them (optional)</b><div class="cn-chips cn-sm">${pick("who","rel",cnRelOK)}</div></div></div>
     ${sl.length?cnDeck("ideas",sl)+`<p class="muted" data-pe="v.cn-agen">Age is only a starting point. Go by the person, not the number.</p>`:`<div class="empty">Pick at least one choice above to see ways to connect.</div>`}`)}
-  ${tab("kinds",cnDeck("kinds",[{g:"What connection means",c:"#a9cdd3",pe:"def",h:`<p class="cn-def">"the energy that exists between people when they feel seen, heard, and valued"</p><p>That's how Brené Brown defines connection. She adds two more parts: both people can give and take without being judged, and the relationship leaves them stronger.</p><p class="muted">Brown, B. (2021). <i>Atlas of the Heart</i>, p. 169.</p>`},
-    ...D.bond.map((b,i)=>({g:b.name,c:["#f3c19b","#a9c8ea","#ffd37e","#f9a3af"][i%4],pe:"bond-"+b.code,h:`${F(b,"link","p",' class="cn-bigt"')}<p><b>For example:</b> ${F(b,"ex")}</p><p><b>To build it:</b> ${F(b,"grow")}</p>${w&&w.bond.includes(b.code)?`<p class="muted">Usually a good fit for ${esc(w.name)}.</p>`:""}`}))])
+  ${tab("kinds",cnDeck("kinds",[{g:"What connection means",c:"#a9cdd3",pe:"def",y:"def",h:`<p class="cn-def">"the energy that exists between people when they feel seen, heard, and valued"</p><p>That's how Brené Brown defines connection. She adds two more parts: both people can give and take without being judged, and the relationship leaves them stronger.</p><p class="muted">Brown, B. (2021). <i>Atlas of the Heart</i>, p. 169.</p>`},
+    ...D.bond.map((b,i)=>({g:b.name,c:["#f3c19b","#a9c8ea","#ffd37e","#f9a3af"][i%4],pe:"bond-"+b.code,y:"bond-"+b.code,h:`${F(b,"link","p",' class="cn-bigt"')}<p><b>For example:</b> ${F(b,"ex")}</p><p><b>To build it:</b> ${F(b,"grow")}</p>${w&&w.bond.includes(b.code)?`<p class="muted">Usually a good fit for ${esc(w.name)}.</p>`:""}`}))])
     +`<p data-pe="v.cn-kn">Not every connection has to be a close one. One person can be more than one kind.</p><p class="muted" data-pe="v.cn-cr1">The four kinds come from Adam Grant's book <i>Vibe</i>, as he and Brené Brown discuss in <a href="${POD.url}" target="_blank" rel="noopener">${POD.title}</a>, <i>The Curiosity Shop</i> podcast (October 8, 2026). The descriptions and examples here are in our own words.</p>`)}
-  ${tab("play",`<p data-pe="v.cn-pin">Play has seven properties. Use them to build something playful, or to spot play that's already happening.</p>`+cnDeck("props",D.prop.map((p,i)=>({g:"p",k:(i+1)+". "+p.name,c:["#f9a3af","#ffd37e","#8fd3bd","#a9c8ea","#c9b8ea","#f3c19b","#a9cdd3"][i%7],pe:"prop-"+p.code,h:`${F(p,"mean","p",' class="cn-bigt"')}<p><b>How to build it in:</b> ${F(p,"build")}</p>`})))
+  ${tab("play",`<p data-pe="v.cn-pin">Play has seven properties. Use them to build something playful, or to spot play that's already happening.</p>`+cnDeck("props",D.prop.map((p,i)=>({g:"p",k:(i+1)+". "+p.name,c:["#f9a3af","#ffd37e","#8fd3bd","#a9c8ea","#c9b8ea","#f3c19b","#a9cdd3"][i%7],pe:"prop-"+p.code,y:"prop-"+p.code,h:`${F(p,"mean","p",' class="cn-bigt"')}<p><b>How to build it in:</b> ${F(p,"build")}</p>`})))
     +`<p class="muted" data-pe="v.cn-cr2">The seven properties are from Stuart Brown, M.D., with Christopher Vaughan, <i>Play: How It Shapes the Brain, Opens the Imagination, and Invigorates the Soul</i> (2009).</p>`)}
   ${tab("match",`<div id="cnbox" data-pe="v.cn-box">${cnBox()}</div>`)}
+  <details class="cn-x cn-std" data-pe="v.cn-srcs"><summary>All the research on this page</summary><ul>${Object.values(SRC).sort((a,b)=>a.full.localeCompare(b.full)).map(r=>`<li>${esc(r.full)} <a href="${r.url}" target="_blank" rel="noopener">Open</a></li>`).join("")}</ul></details>
   <details class="cn-x cn-std" data-pe="v.cn-std"><summary>Standards this page supports</summary><ul class="stdl two">${["A2","C1","C3","D1","D2","E4"].map(c=>BY["std-"+c]).filter(Boolean).map(s=>`<li><a href="#standard-${s.code}">${chip(s)}${F(s,"text")}</a></li>`).join("")}</ul></details>`;
 }
 const cnBox=()=>CN.mode==="quiz"?cnQuiz():CN.mode==="result"?cnResult():cnList();
@@ -276,6 +305,8 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-cn]");if(!b||(window.PageEditor&&PageEditor.isOn()&&e.target.closest("[contenteditable]")))return;
   const a=b.dataset.cn,i=+b.dataset.i,p=CN.ppl[CN.cur],n=D.play.length;
   if(a!=="clear")cnClear=false;if(a!=="share"&&a!=="copy")cnShare=-1;
+  if(a==="whys"){const d=[...document.querySelectorAll(".cn-wd")],on=d.some(x=>!x.open);d.forEach(x=>{x.open=on});b.textContent=on?"Close all the reasons":"Open all the reasons";return}
+  if(a==="view"){CN.view=b.dataset.v;cnSave();const y=scrollY;route();scrollTo(0,y);const f=document.querySelector(`[data-cn=view][data-v="${CN.view}"]`);if(f)f.focus({preventScroll:true});return}
   if(a==="tab"){CN.tab=b.dataset.v;cnSave();const y=scrollY;route();scrollTo(0,y);const f=document.querySelector(`[data-cn=tab][data-v="${CN.tab}"]`);if(f)f.focus({preventScroll:true});return}
   if(a==="me"||a==="them"||a==="rel"){const v=b.dataset.v;CN[a]=CN[a]===v?"":v;DK.ideas=0;
     if(a==="rel"&&CN.rel==="self")CN.them="";if(a==="them"&&CN.them&&CN.rel==="self")CN.rel="";if(CN.rel&&!cnRelOK(CN.rel))CN.rel="";cnSave();const y=scrollY;route();scrollTo(0,y);const f=document.querySelector(`[data-cn="${a}"][data-v="${b.dataset.v}"]`);if(f)f.focus({preventScroll:true});return}

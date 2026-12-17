@@ -17,7 +17,7 @@ seed("comp",COMPETENCIES,x=>"comp-"+x.id);seed("std",STANDARDS,x=>"std-"+x.id);s
 seed("strat",STRATEGIES,x=>"strat-"+x.id);seed("buddy",BUDDIES,x=>"buddy-"+x.id);seed("needs",NEEDS,x=>"needs-"+x.id);seed("aud",AUDIENCES,x=>"aud-"+x.id);
 seed("res",RESOURCES,x=>"res-"+slug(x.title));seed("book",BOOKS,x=>"book-"+slug(x.title));seed("read",RELATED_READS,x=>"read-"+slug(x.title));
 seed("media",MEDIA,x=>"media-"+slug(x.title));seed("calm",CALM,x=>"calm-"+slug(x.title));
-seed("who",WHO,x=>"who-"+x.id);seed("age",AGE,x=>"age-"+x.id);seed("call",CALL,x=>"call-"+x.id);seed("kid",KID,x=>"kid-"+x.id);seed("pair",PAIR,x=>"pair-"+x.id);seed("bond",BOND,x=>"bond-"+x.id);seed("prop",PROP,x=>"prop-"+x.id);seed("play",PLAY,x=>"play-"+x.id);   /* connect.js */
+seed("who",WHO,x=>"who-"+x.id);seed("age",AGE,x=>"age-"+x.id);seed("call",CALL,x=>"call-"+x.id);seed("kid",KID,x=>"kid-"+x.id);seed("why",WHY.map(([id,text,src,res])=>({id,text,src:src.split(" ").filter(Boolean),res:res.split(" ").filter(Boolean)})),x=>"why-"+x.id);seed("pair",PAIR,x=>"pair-"+x.id);seed("bond",BOND,x=>"bond-"+x.id);seed("prop",PROP,x=>"prop-"+x.id);seed("play",PLAY,x=>"play-"+x.id);   /* connect.js */
 SEED.media.forEach(m=>{m.aud=(m.age==="Adults"?["adult","teacher"]:["student","parent","teacher"]).concat(m.also||[]).filter((x,i,a)=>a.indexOf(x)===i)});
 
 /* D = starting content with her changes on top */
