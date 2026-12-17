@@ -66,6 +66,7 @@ const POD={title:"The Four Kinds of Connections We Need",url:"https://podcasts.a
 /* ---------- what this device remembers ---------- */
 const CN0=()=>({me:"",them:"",rel:"",name:"",ppl:[{n:"",a:{},s:{}},{n:"",a:{},s:{}}],mode:"list",cur:0,step:0,chk:[]});
 let CN=CN0();try{const v=JSON.parse(localStorage.getItem("thrivePlay"));if(v&&Array.isArray(v.ppl)&&v.ppl.length)CN=Object.assign(CN0(),v)}catch(e){}
+const cnShut=()=>{if(CN.mode==="paper")CN.mode="list"};cnShut();window.addEventListener("hashchange",cnShut);   /* coming back never opens on the paper copy */
 const cnSave=()=>lset("thrivePlay",JSON.stringify(CN));
 let cnMsg="",cnShare=-1,cnClear=false;
 const CNC=["#ffd37e","#8fd3bd","#c9b8ea","#f9a3af"];
