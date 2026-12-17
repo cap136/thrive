@@ -127,7 +127,7 @@ function cnMatch(){
 
 /* ---------- the page ---------- */
 const cnB=(act,lab,cls="btn",x="")=>`<button type="button" class="${cls}" data-cn="${act}"${x}>${lab}</button>`;
-/* which "how I know them" choices go with the ages picked; the rest are greyed out */
+/* which "how I know them" choices go with the ages picked; the rest are hidden */
 const cnKid=a=>a==="child"||a==="teen";
 function cnRelOK(c){const m=CN.me,t=CN.them,mk=cnKid(m),tk=cnKid(t);
   if(c==="self")return true;
@@ -147,7 +147,7 @@ function connectPage(){
   cnImport();
   if(CN.mode==="paper")return cnPaper();
   const me=BY["age-"+CN.me],them=BY["age-"+CN.them],w=BY["who-"+CN.rel];
-  const pick=(l,k,ok)=>D[l].map(x=>`<button type="button" class="chip${CN[k]===x.code?" on":""}" data-cn="${k}" data-v="${x.code}" aria-pressed="${CN[k]===x.code}"${ok&&!ok(x.code)?' aria-disabled="true"':""}>${F(k==="them"?cnCall(x.code):x,"name")}${x.yrs?` <span class="cn-yr">${F(x,"yrs")}</span>`:""}</button>`).join("");
+  const pick=(l,k,ok)=>D[l].filter(x=>!ok||ok(x.code)).map(x=>`<button type="button" class="chip${CN[k]===x.code?" on":""}" data-cn="${k}" data-v="${x.code}" aria-pressed="${CN[k]===x.code}">${F(k==="them"?cnCall(x.code):x,"name")}${x.yrs?` <span class="cn-yr">${F(x,"yrs")}</span>`:""}</button>`).join("");
   const col=(h,x,f)=>`<div><h4>${h}</h4><ul>${x[f].map((_,j)=>`<li>${F(x,f+"."+j)}</li>`).join("")}</ul></div>`;
   const self=CN.rel==="self",pr=me&&them&&BY["pair-"+cnPair()];
   const tips=!me&&!them&&!w?`<p class="muted">Pick at least one choice above to see ways to connect.</p>`:`
@@ -249,7 +249,6 @@ function cnDraw(top){cnSave();const b=document.getElementById("cnbox");if(!b||CN
 document.addEventListener("click",e=>{
   const to=e.target.closest("[data-cnto]");if(to){const s=document.getElementById(to.dataset.cnto);s.scrollIntoView({block:"start",behavior:"smooth"});s.focus({preventScroll:true});return}
   const b=e.target.closest("[data-cn]");if(!b||(window.PageEditor&&PageEditor.isOn()&&e.target.closest("[contenteditable]")))return;
-  if(b.getAttribute("aria-disabled")==="true")return;
   const a=b.dataset.cn,i=+b.dataset.i,p=CN.ppl[CN.cur],n=D.play.length;
   if(a!=="clear")cnClear=false;if(a!=="share"&&a!=="copy")cnShare=-1;
   if(a==="me"||a==="them"||a==="rel"){const v=b.dataset.v;CN[a]=CN[a]===v?"":v;
