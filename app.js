@@ -17,7 +17,8 @@ seed("comp",COMPETENCIES,x=>"comp-"+x.id);seed("std",STANDARDS,x=>"std-"+x.id);s
 seed("strat",STRATEGIES,x=>"strat-"+x.id);seed("buddy",BUDDIES,x=>"buddy-"+x.id);seed("needs",NEEDS,x=>"needs-"+x.id);seed("aud",AUDIENCES,x=>"aud-"+x.id);
 seed("res",RESOURCES,x=>"res-"+slug(x.title));seed("book",BOOKS,x=>"book-"+slug(x.title));seed("read",RELATED_READS,x=>"read-"+slug(x.title));
 seed("media",MEDIA,x=>"media-"+slug(x.title));seed("calm",CALM,x=>"calm-"+slug(x.title));
-seed("who",WHO,x=>"who-"+x.id);seed("age",AGE,x=>"age-"+x.id);seed("call",CALL,x=>"call-"+x.id);seed("kid",KID,x=>"kid-"+x.id);seed("why",WHY.map(([id,text,src,res])=>({id,text,src:src.split(" ").filter(Boolean),res:res.split(" ").filter(Boolean)})),x=>"why-"+x.id);seed("idea",[],x=>x.id);seed("pair",PAIR,x=>"pair-"+x.id);seed("bond",BOND,x=>"bond-"+x.id);seed("prop",PROP,x=>"prop-"+x.id);seed("play",PLAY,x=>"play-"+x.id);   /* connect.js */
+seed("who",WHO,x=>"who-"+x.id);seed("age",AGE,x=>"age-"+x.id);seed("call",CALL,x=>"call-"+x.id);seed("kid",KID,x=>"kid-"+x.id);seed("why",WHY.map(([id,text,src,res])=>({id,text,src:src.split(" ").filter(Boolean),res:res.split(" ").filter(Boolean)})),x=>"why-"+x.id);seed("idea",[],x=>x.id);seed("topic",TOPICS,x=>"topic-"+x.id);seed("src",SOURCES,x=>"src-"+x.id);seed("note",NOTES,x=>"note-"+x.id);   /* notes.js */
+seed("pair",PAIR,x=>"pair-"+x.id);seed("bond",BOND,x=>"bond-"+x.id);seed("prop",PROP,x=>"prop-"+x.id);seed("play",PLAY,x=>"play-"+x.id);   /* connect.js */
 SEED.media.forEach(m=>{m.aud=(m.age==="Adults"?["adult","teacher"]:["student","parent","teacher"]).concat(m.also||[]).filter((x,i,a)=>a.indexOf(x)===i)});
 
 /* D = starting content with her changes on top */
@@ -74,10 +75,11 @@ function resCard(r){return `<div class="card res" ${key(r)}><span class="badge">
   ${F(r,"title","h4")}${F(r,"note","div",' class="muted"')}
   <div class="tags">${best(r)}${stdTags(r.std)}${tagsOf("ef","ef",r.ef)}${tagsOf("strat","st",r.strat)}${audTags(r.aud)}</div>
   <div class="btns">${btn(r.url,"Open")||'<span class="btn dis">Link coming</span>'}${det(r)}</div></div></div>`}
+const ntBook=b=>{const s=D.src.find(x=>x.book===b.id),n=s?notesFor(x=>(x.src||[]).includes(s.code)).length:0;return n?`<a class="btn alt" href="#notes" data-set="notes.src=${s.code}">${ntN(n)} from this book</a>`:""};
 function bookCard(b){return `<div class="card res" ${key(b)}><span class="badge" style="background:var(--plum)">Book</span><div style="flex:1">
   <h4>${F(b,"title")} ${F(b,"author","span",' class="muted"')}</h4>${F(b,"idea","div")}
   <div class="tags">${best(b)}${stdTags(b.std)}${tagsOf("ef","ef",b.ef)}${tagsOf("strat","st",b.strat)}${audTags(b.aud)}</div>
-  <div class="btns">${btn(b.training,"Training slides")}${btn(b.web,"Website",1)}${btn(b.pod,"Podcast",1)}${det(b)}</div></div></div>`}
+  <div class="btns">${btn(b.training,"Training slides")}${btn(b.web,"Website",1)}${btn(b.pod,"Podcast",1)}${ntBook(b)}${det(b)}</div></div></div>`}
 function mediaCard(m){return `<div class="card media ${m.best?"isbest":""}" ${key(m)}><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
   ${F(m,"title","h4",' style="margin:0;font-family:Lato,system-ui,sans-serif"')}<span class="muted">${esc([m.kind,m.age].filter(Boolean).join(", "))}${m.src==="deck"?", from your Regulated Brain deck":""}</span></div>
   ${F(m,"moment","div")}${F(m,"ask","div",' class="kid"')}
@@ -111,7 +113,7 @@ const low=w=>w.startsWith("YouTube")?w:w.toLowerCase();
 
 /* ---------- pages ---------- */
 function start(){
-  const calm=D.calm.filter(audOK),res=D.res.filter(audOK),books=D.book.filter(audOK),media=D.media.filter(audOK);
+  const calm=D.calm.filter(audOK),res=D.res.filter(audOK),books=D.book.filter(audOK),media=D.media.filter(audOK),ideas=D.note.filter(audOK);
   const stdsFor=(f,c)=>`<div class="tags"><span class="muted">Standards:</span> ${stdTags(D.std.filter(s=>(s[f]||[]).includes(c)).map(s=>s.code))}</div>`;
   const rows=a=>a.length?`<ul class="rows">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<div class="empty">Nothing here yet.</div>`;
   const go=(href,set,name,n)=>`<a class="golink" href="${href}" data-set="${esc(set)}"><b>${esc(name)}</b><span>${n}</span></a>`;
@@ -143,6 +145,8 @@ function start(){
       body:media.length?`<p class="muted">Pick a group:</p><div class="gol">${tally(media,m=>m.age).map(([k,n])=>go("#media","media.age="+k,"For "+k.toLowerCase(),n)).join("")}${media.some(m=>m.best)?go("#media","media.best=1","\"Doing their best\" stories",media.filter(m=>m.best).length):""}</div>`+more("#media","See them all"):rows([])}),
     cat({id:"talk",n:D.std.reduce((n,s)=>n+s.talk.length,0),unit:"phrases",inside:"phrases for all 5 areas, A to E",color:"#f9a3af",title:"Ways to talk about it",label:"Ways to talk about it",desc:p("Words to use with kids, with staff and with yourself when things are hard."),
       body:`<p class="muted">One to try for each area:</p>`+rows(D.comp.map(c=>{const s=D.std.find(x=>x.code[0]===c.code&&x.talk.length);return s?`<b>${esc(c.name)}</b>${F(s,"talk.0","div")}`:""}).filter(Boolean))+more("#talk","See every phrase")}),
+    cat({id:"notes",n:ideas.length,unit:"ideas",inside:D.topic.map(t=>esc(t.name)).join(", "),color:"#c9b8ea",title:"Big ideas from books and podcasts",label:"Big ideas from books and podcasts",desc:p("Short takeaways you can use right away, each with something to try."),
+      body:ideas.length?`<p class="muted">Pick a topic:</p><div class="gol">${D.topic.map(t=>[t,ideas.filter(x=>x.topic.includes(t.code)).length]).filter(t=>t[1]).map(([t,n])=>go("#notes","notes.topic="+t.code,t.name,n)).join("")}</div>`+more("#notes","See them all"):rows([])}),
     cat({id:"connect",n:D.age.length,unit:"age groups",inside:"ways to connect by age group and relationship, four kinds of connection, seven properties of play, and the Play match activity",color:"#f3c19b",title:"Connect to ____",label:"Connect to someone",desc:p("Fill in the blank, then find out what you have in common."),
       body:`<p>Play match is for 2 to 4 people. Each person marks what they loved as a kid and what they like now. You see where you overlap and get things to do together.</p>`+more("#connect","Open Connect to ____")})];
   return `<div class="intro" data-pe="v.intro"><h2>Tools for feelings, thinking skills and getting along</h2>
@@ -176,7 +180,7 @@ function standardPage(code){
   const panel=(id,title,list,f,color,extra)=>`<div class="panel" data-pe="v.panel-${id}" style="border-top-color:${color}"><h4>${title}</h4><p class="muted pand">${esc(PAND[id])}</p><ul>
     ${D[list].map(x=>`<li class="${(s[f]||[]).includes(x.code)?"on":"off"}">${brain(x)}${extra(x)}</li>`).join("")}</ul></div>`;
   const res=D.res.filter(r=>stdHas(r,code)&&audOK(r)),own=res.filter(r=>!r.std.includes("*")),gen=res.filter(r=>r.std.includes("*"));
-  const books=D.book.filter(b=>stdHas(b,code)&&audOK(b)),media=D.media.filter(m=>stdHas(m,code)&&audOK(m)).sort(byBest),reads=D.read.filter(r=>stdHas(r,code));
+  const books=D.book.filter(b=>stdHas(b,code)&&audOK(b)),media=D.media.filter(m=>stdHas(m,code)&&audOK(m)).sort(byBest),reads=D.read.filter(r=>stdHas(r,code)),ideas=notesFor(x=>stdHas(x,code)).sort((a,b)=>a.std.indexOf(code)-b.std.indexOf(code));
   const i=D.std.indexOf(s),prev=D.std[i-1],next=D.std[i+1],pre={std:[code],aud:aud==="all"?["teacher"]:[aud]};
   const n=k=>D.calm.filter(t=>t.strat[0]===k&&audOK(t)).length;
   return `<a class="back" href="#standards">All standards</a>
@@ -196,6 +200,7 @@ function standardPage(code){
   <section class="sec" data-pe="v.calm"><h2>${em("🌿")}Calm tools that fit</h2><div class="jump">${(s.strat||[]).map(k=>`<a href="#strategy-${k}">${esc(get("strat",k).name)}: ${n(k)} tool${n(k)===1?"":"s"}</a>`).join("")}</div></section>
   <section class="sec" data-pe="v.tools"><h2>${em("🛠️")}Tools, slides and trainings</h2><div data-pe="v.toolsl">${addB("res","a resource",pre)}${listOr(own,resCard,"Nothing tagged for this view yet.")}</div>
     ${gen.length?`<details><summary class="muted" style="cursor:pointer">${gen.length} more that cover all standards</summary>${gen.map(resCard).join("")}</details>`:""}</section>
+  ${ideas.length?`<section class="sec" data-pe="v.ideas"><h2>Big ideas from books and podcasts</h2><div class="ntg" data-pe="v.ideasl">${ideas.slice(0,3).map(noteCard).join("")}</div>${ideas.length>3?noteMore("std","More big ideas for "+code,ideas.slice(3)):""}</section>`:""}
   <section class="sec" data-pe="v.books"><h2>${em("📚")}Books</h2><div data-pe="v.booksl">${addB("book","a book",pre)}${listOr(books,bookCard,"No books tagged for this view.")}</div>
     ${reads.length?`<p class="muted"><b>Related reads, not on your shelf yet:</b> ${reads.map(r=>`<i>${esc(r.title)}</i> by ${esc(r.author)}`).join("; ")}</p>`:""}</section>
   <section class="sec" data-pe="v.media"><h2>${em("🎬")}Media examples</h2><div data-pe="v.medial">${addB("media","a movie or show",Object.assign({age:"Kids"},pre))}${listOr(media,mediaCard,"No media tagged for this view.")}</div></section>
@@ -204,7 +209,7 @@ function standardPage(code){
 
 const optsFor=(l,f="name")=>D[l].map(x=>[x.code,l==="std"?x.code+" "+x.text.slice(0,42):x.part?x.part+" ("+x.name+")":x[f]]);
 const sel=(o,k,opts,ph)=>`<select data-flt="${o}.${k}" aria-label="${ph}"><option value="">${ph}</option>${opts.map(([v,n])=>`<option value="${esc(v)}"${FL[o][k]===v?" selected":""}>${esc(n)}</option>`).join("")}</select>`;
-const FL={lib:{q:"",type:"",std:"",ef:"",strat:"",grp:""},media:{best:"",age:"",std:""},calm:{q:"",fmt:""},x:{mode:"ef"}};
+const FL={lib:{q:"",type:"",std:"",ef:"",strat:"",grp:""},media:{best:"",age:"",std:""},calm:{q:"",fmt:""},notes:{q:"",topic:"",src:"",std:"",strat:""},x:{mode:"ef"}};
 const uniq=a=>[...new Set(a.filter(Boolean))].sort();
 const hitQ=(x,q)=>!q||JSON.stringify([x.title,x.author,x.note,x.idea,x.moment,x.tags,x.fmt,x.type]).toLowerCase().includes(q.toLowerCase());
 const search=(o,ph)=>`<input type="search" data-flt="${o}.q" placeholder="${ph}" aria-label="${ph}" value="${esc(FL[o].q)}">`;
@@ -224,7 +229,7 @@ function strategies(only){
   ${ss.map(s=>{const mine=mineOf(s),also=list.filter(c=>(c.strat||[]).slice(1).includes(s.code));
     return `<section class="sec" data-pe="v.s-${s.code}"><div class="card strat" data-pe="v.sc-${s.code}"><h2 style="border:0">${F(s,"name")}</h2>${F(s,"desc","p")}${s.when?`<p><b>Good for:</b> ${F(s,"when")}</p>`:""}<div class="tags">${stdTags(stdsOf(s).map(x=>x.code))}</div></div>
     ${tools(s,mine,mine)}
-    ${also.length?`<h3>Also fits this strategy</h3><div class="grid" data-pe="v.sa-${s.code}">${also.map(calmCard).join("")}</div>`:""}</section>`}).join("")}`;
+    ${also.length?`<h3>Also fits this strategy</h3><div class="grid" data-pe="v.sa-${s.code}">${also.map(calmCard).join("")}</div>`:""}${noteMore("s-"+s.code,"Big ideas from books and podcasts that fit",notesFor(x=>(x.strat||[]).includes(s.code)))}</section>`}).join("")}`;
 }
 
 function crosswalk(){
@@ -292,6 +297,7 @@ function talkPage(){
   ${box("kids","sun","With kids: were they doing it on purpose?",["Hmm, was that on purpose or an accident?","Maybe their amygdala (the Alarm) was ringing. What might they have been feeling?","What if they're doing the best they can right now?","Remember when Joy thought Sadness was ruining everything?","You can be upset AND they can be having a hard time. Both can be true."])}
   ${box("staff","mint","With staff: the reframe",["Kids do well if they can. What skill is lagging?","What's the unsolved problem here?","Is this won't, or can't right now?","Be curious, not judgmental.","Calm, connect, then think: which step are we on?"])}
   ${box("self","rose","For yourself",["I'm doing the very best I can right now.","What story am I making up about this person?","Did I deal with the stressor, or with the stress?","What would I say to a friend in this spot?","Assuming good intent doesn't mean no boundaries."])}</div>
+  <section class="sec" data-pe="v.ntsay"><h2>Words to try, from the big ideas</h2><p class="muted">Based on the books and podcasts in <a href="#notes">Big ideas</a>.</p><div class="grid" data-pe="v.ntsayg">${D.topic.map(t=>{const l=notesFor(x=>x.say&&x.topic[0]===t.code);return l.length?`<div class="card" data-pe="v.nts-${t.code}" style="border-left:6px solid ${t.color}"><h3>${esc(t.name)}</h3><ul class="talk">${l.map(x=>`<li>${F(x,"say")}</li>`).join("")}</ul></div>`:""}).join("")}</div></section>
   <section class="sec" data-pe="v.phr"><h2>Phrase bank by standard</h2>
   ${D.std.map(s=>`<div class="card" ${key(s)}><a href="#standard-${s.code}" style="text-decoration:none">${chip(s)}</a> ${F(s,"text","b")}<ul class="talk">${s.talk.map((t,j)=>`<li>${F(s,"talk."+j)}</li>`).join("")}</ul><div class="btns">${det(s)}</div></div>`).join("")}</section>`;
 }
@@ -307,11 +313,12 @@ function aboutPage(){
   <li>Dawson, P. and Guare, R. <i>Smart but Scattered</i>: 12 executive skills.</li><li>Brackett, M. <i>Permission to Feel</i>: RULER and the Meta-Moment.</li><li>Brown, B. (2015). <i>Rising Strong</i>, chapter 6. Greene, R. <i>The Explosive Child</i>.</li>
   <li>Brown, B. and Grant, A. (Hosts). (2026, October 8). <a href="${POD.url}" target="_blank" rel="noopener">The four kinds of connections we need</a> [Audio podcast episode]. In <i>The Curiosity Shop with Brené Brown and Adam Grant</i>. Vox Media Podcast Network.</li>
   <li>Brown, B. (2021). <i>Atlas of the Heart</i>: definition of connection. Grant, A. (2026). <i>Vibe</i>: four kinds of connection. Brown, S., with Vaughan, C. (2009). <i>Play</i>: seven properties of play.</li>
+  <li>Big ideas page: taken from Caitlin's notes on the books and podcasts named on each card, in our own words.</li>
   <li>Perry and Winfrey (2021); Siegel and Bryson (2011); Nagoski and Nagoski (2019); Deci and Ryan, self-determination theory.</li></ul></div>`;
 }
 
 /* ---------- which page ---------- */
-const PAGES={start,home,connect:()=>connectPage(),manage:()=>window.managePage?managePage():"",strategies:()=>strategies(),order,crosswalk,library,media:mediaPage,books:booksPage,talk:talkPage,about:aboutPage};
+const PAGES={start,home,connect:()=>connectPage(),manage:()=>window.managePage?managePage():"",strategies:()=>strategies(),order,crosswalk,library,media:mediaPage,books:booksPage,notes:notesPage,talk:talkPage,about:aboutPage};
 window.tbKey=()=>{
   let h=decodeURIComponent((location.hash||"").slice(1)).replace(/^\//,"").replace(/^standard\//,"standard-").split("?")[0];
   if(h==="media-best")return "media";
@@ -375,6 +382,7 @@ const FIELDS={
   calm:[["title","Name"],["url","Link","url"],["fmt","Format","pick"],["note","How to use it","area"],["strat","Strategies (the first one you pick is its main one)","multi"],["aud","Who it's for","multi"],["ages","Ages"],["time","How long it takes"],["cost","Cost"]],
   std:[["text","Standard","area"],["k2","K-2 indicators, one per line","lines"],["talk","Ways to say it, one per line","lines"],["ef","EF skills","multi"],["strat","Strategies","multi"],["buddy","Parts of the brain (Brain Buddies)","multi"],["needs","Needs that come first","multi"]]
 };
+FIELDS.note=[["title","Title"],["idea","The idea","area"],["tryit","Try it","area"],["say","Say it","area"],["topic","Topics (the first one you pick is where it shows)","multi"],["src","Books and podcasts","multi"],["srcx","Another book or podcast, if it isn't in that list"],["std","Standards","multi"],["aud","Who it's for","multi"],["strat","Strategies","multi"],["ef","EF skills","multi"],["best","\"Doing their best\" idea","check"]];
 const box=document.createElement("div");box.className="tb-box";box.hidden=true;box.setAttribute("role","dialog");box.setAttribute("aria-label","Details and tags");document.body.appendChild(box);
 let boxId=null,boxT=null,boxSnap=false,pos=null;
 FIELDS.lib=[["title","Name"],["type","Type","pick"],["url","Link","url"],["note","Short description","area"],["kind","Show it with","sel"],["grp","My group","pick"],["std","Standards","multi"],["aud","Who it's for","multi"],["strat","Strategies","multi"],["ef","EF skills","multi"],["cost","Cost"]];
@@ -428,8 +436,8 @@ document.addEventListener("click",e=>{
   if(a==="edit")openBox(id);
   else if(a==="back")PageEditor.change(s=>put(s,id,"gone",false));
   else if(a==="dot"){const l=b.dataset.l,c=b.dataset.c,v=BY[id][l]||[],sc=$(".scroll"),y=sc.scrollTop,x=sc.scrollLeft;PageEditor.change(s=>put(s,id,l,v.includes(c)?v.filter(z=>z!==c):v.concat(c)));const n=$(".scroll");n.scrollTop=y;n.scrollLeft=x}
-  else if(a==="add"){const list=b.dataset.list,nid=list+"-n"+Date.now().toString(36),base={res:{title:"New resource",type:"Website"},book:{title:"New book",author:"Author"},media:{title:"New movie or show",kind:"Movie"},calm:{title:"New calm tool"}}[list];
-    closeBox();if(list==="calm"){const p=JSON.parse(b.dataset.pre||"{}");OPEN["s-"+(p.strat||["breath"])[0]]=true}for(const o of ["lib","calm","media"])for(const k in FL[o])FL[o][k]="";
+  else if(a==="add"){const list=b.dataset.list,nid=list+"-n"+Date.now().toString(36),base={res:{title:"New resource",type:"Website"},book:{title:"New book",author:"Author"},media:{title:"New movie or show",kind:"Movie"},calm:{title:"New calm tool"},note:{title:"New idea",idea:"What the book or podcast says, in your own words."}}[list];
+    closeBox();if(list==="calm"){const p=JSON.parse(b.dataset.pre||"{}");OPEN["s-"+(p.strat||["breath"])[0]]=true}if(list==="note")OPEN["nt-"+(JSON.parse(b.dataset.pre||"{}").topic||["feel"])[0]]=true;for(const o of ["lib","calm","media","notes"])for(const k in FL[o])FL[o][k]="";
     PageEditor.change(s=>{s.bank=s.bank||{};s.bank.items=s.bank.items||{};s.bank.items[nid]=Object.assign({isNew:true,list},base,JSON.parse(b.dataset.pre||"{}"),aud==="all"?{}:{aud:[aud]})});
     openBox(nid);const t=box.querySelector("input");if(t){t.focus();t.select()}}
 });

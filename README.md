@@ -12,6 +12,7 @@ Home (`#start`) lists every category; each one opens in place. Strategies works 
 - `connect.js` + `connect.css`: the Connect to ____ page (`#connect`) and its Play match activity. Play match answers stay on the visitor's device, or travel inside a link they choose to send
 - `ideas.js`: edit tools on the Connect page. Send back to the Idea Log sheet, bring ideas in, add ideas and resources
 - `why.js`: the back of each Connect slide (why it works, research, resources)
+- `notes.js`: the Big ideas page (`#notes`), takeaways on feelings, regulation, play and connection from Caitlin's Book Notes doc and Idea Log sources, in our own words. They also show on the standard, strategy, Books, Ways to talk and Connect pages
 - `editor.js` + `editor.css`: Edit page, the same page editor as Staff Training
 - `manage.js`: the Manage page (`#manage`, needs the Editor PIN). Lists everything, shows or hides it for visitors, and adds, tags and groups new things. They are kept in the sheet's **Library** tab; visitors are only sent the rows where On site is TRUE
 - `store.js`: where edits are kept. On GitHub that is the **Thrive Bank - Page Edits** Google Sheet (link in `SHEET` at the top)
