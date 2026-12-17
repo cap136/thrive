@@ -112,8 +112,8 @@ function connectPage(){
   <p>Fill in the blank to get ways to connect. Then use Play match to find what you have in common, starting with how you played as kids.</p>
   <div class="btns" data-pe="v.cn-jump"><button type="button" class="btn" data-cnto="cnplay">Go to Play match</button><button type="button" class="btn alt" data-cnto="cnkinds">Kinds of connection</button><button type="button" class="btn alt" data-cnto="cnprops">What makes it play</button></div></div>
   <section class="card cn-x" data-pe="v.cn-fill"><h3>Fill in the blanks</h3>
+    <div class="cn-q" data-pe="v.cn-role"><b>I am</b><div class="cn-chips">${pick("role","role")}</div></div>
     <div class="cn-q" data-pe="v.cn-who"><b>I want to connect to</b><div class="cn-chips">${pick("who","who")}</div></div>
-    ${me?"":`<div class="cn-q" data-pe="v.cn-role"><b>I am</b><div class="cn-chips">${pick("role","role")}</div></div>`}
     <label class="cn-name"><b>Put a name in the blank (optional)</b><input type="text" id="cnname" maxlength="40" autocomplete="off" placeholder="First name or nickname" value="${esc(CN.name)}"></label>
     <div class="cn-ways" data-pe="v.cn-w-${w.code}"><div><h4>Ways to connect</h4><ul>${w.ways.map((_,j)=>`<li>${F(w,"ways."+j)}</li>`).join("")}</ul></div>
       <div><h4>${me?"Ask yourself":"Try saying"}</h4><ul>${w.say.map((_,j)=>`<li>${F(w,"say."+j)}</li>`).join("")}</ul></div>
