@@ -1,4 +1,4 @@
-/* Thrive Bank - Page Edits  (Code.gs v2, Dec 2026)
+/* Thrive Bank - Page Edits  (Code.gs v3, Dec 2026)
    The Thrive Bank site (cap136.github.io/thrive) loads its edits from this sheet and saves them
    here, so your phone and computer match.
    Tabs (made automatically the first time):
@@ -8,6 +8,7 @@
      Library    - everything on the site's Manage page. "On site" TRUE = visitors can see it.
                   The rest stays private: it's only sent to someone with the PIN
      Settings   - Editor PIN (needed to save from the site; anyone can view the site)
+     (The Connect page also sends ideas to, and reads them from, the separate Idea Log sheet. PIN needed.)
      Change Log - one line in plain words every time an edit saves (newest at the top)
      Save point ... - frozen copies of the Pages tab (on the site: More > Save points)
    Deploy: Deploy > New deployment > Web app, Execute as: Me, Who has access: Anyone. */
@@ -31,6 +32,8 @@ function doPost(e) {
     if (b.action === 'savePic') return out_(savePic_(String(b.id || ''), String(b.data || '')));
     if (b.action === 'lib') return out_({ ok: true, items: libRead_(false) });
     if (b.action === 'libSave') return out_(libSave_(b.items || [], b.del || []));
+    if (b.action === 'ideaList') return out_(ideaList_());
+    if (b.action === 'ideaSave') return out_(ideaSave_(b.idea || {}));
     if (b.action === 'points') return out_(points_());
     if (b.action === 'makePoint') return out_(makePoint_(String(b.name || '')));
     if (b.action === 'restorePoint') return out_(restorePoint_(String(b.tab || '')));
@@ -139,6 +142,59 @@ function libSave_(items, del) {
   return { ok: true };
 }
 
+/* ---------- Idea Log (Send back / Bring in on the Connect page) ----------
+   Uses the Idea Log tab as it is: A = ID (already filled in), B to J = what she types, K to O = formulas, never touched.
+   One column is added at the end, "Thrive Bank spot", so an idea knows where on the page it belongs. */
+const IDEA_BOOK_ = '1mmTXocsZHYNe5RL89y8BIWXfagrg8dyvKlARS0s47DE', IDEA_SPOT_ = 'Thrive Bank spot';
+function ideaTab_() {
+  const ss = SpreadsheetApp.openById(IDEA_BOOK_), sh = ss.getSheetByName('Idea Log');
+  if (!sh) throw new Error('The Idea Log tab was not found.');
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  let spot = head.indexOf(IDEA_SPOT_) + 1;
+  if (!spot) {
+    spot = head.length + 1;
+    if (spot > sh.getMaxColumns()) sh.insertColumnAfter(sh.getMaxColumns());
+    sh.getRange(1, 1).copyFormatToRange(sh, spot, spot, 1, 1);
+    sh.getRange(1, spot).setValue(IDEA_SPOT_); sh.setColumnWidth(spot, 300);
+  }
+  return { ss: ss, sh: sh, spot: spot, v: sh.getDataRange().getValues() };
+}
+function ideaList_() {
+  const t = ideaTab_(), s = x => String(x == null ? '' : x).trim(), out = [];
+  for (let i = 1; i < t.v.length; i++) {
+    const r = t.v[i]; if (!s(r[0]) || !s(r[2]) || s(r[3]) === 'Quote') continue;
+    out.push({ id: s(r[0]), title: s(r[2]), type: s(r[3]), notes: s(r[4]), tags: s(r[5]), projects: s(r[6]), source: s(r[8]), status: s(r[9]), spot: s(r[t.spot - 1]) });
+  }
+  return { ok: true, items: out.reverse() };
+}
+function ideaStatus_(ss, word) {   /* her own wording from the Lists tab */
+  const l = ss.getSheetByName('Lists'); if (!l) return word;
+  const hit = l.getRange('B2:B20').getValues().map(r => String(r[0])).filter(x => x.indexOf(word) >= 0)[0];
+  return hit || word;
+}
+function ideaSave_(p) {
+  const t = ideaTab_(), v = t.v, txt = (x, n) => { x = String(x == null ? '' : x).slice(0, n || 5000); return /^[=+]/.test(x) ? ' ' + x : x; };
+  let row = 0;
+  if (p.id) { for (let i = 1; i < v.length; i++) if (String(v[i][0]).trim() === String(p.id)) { row = i + 1; break; } if (row && !String(v[row - 1][2]).trim()) row = 0; }
+  if (!row && p.ref) for (let i = 1; i < v.length; i++) if (String(v[i][2]).trim() && String(v[i][t.spot - 1]).slice(-(String(p.ref).length + 2)) === '[' + p.ref + ']') { row = i + 1; break; }
+  const status = ideaStatus_(t.ss, String(p.status || 'Simple'));
+  if (row) {                       /* already in the log: move it, and keep her own notes and tags */
+    if (p.title) t.sh.getRange(row, 3).setValue(txt(p.title, 500));
+    if (p.own && p.notes && /^(Why it works|Resource): /.test(String(v[row - 1][4]) || 'Why it works: ')) t.sh.getRange(row, 5).setValue(txt(p.notes));
+    t.sh.getRange(row, 10).setValue(status);
+    t.sh.getRange(row, t.spot).setValue(txt(p.spot, 500));
+  } else {
+    if (!p.title) return { ok: false, error: 'That idea is no longer in the Idea Log.' };
+    for (let i = 1; i < v.length; i++) if (String(v[i][0]).trim() && !v[i].slice(1, 10).some(x => String(x).trim())) { row = i + 1; break; }
+    if (!row) return { ok: false, error: 'The Idea Log is out of numbered rows.' };
+    t.sh.getRange(row, 2, 1, 9).setValues([[new Date(), txt(p.title, 500), txt(p.type || 'Idea', 40), txt(p.notes), 'sel', 'Thrive Bank', '', txt(p.source, 1000), status]]);
+    t.sh.getRange(row, t.spot).setValue(txt(p.spot, 500));
+  }
+  const name = String(p.title || v[row - 1][2]).slice(0, 80);
+  logChange_('connect', (/^On the page/.test(p.spot) ? 'Brought in from' : 'Sent to') + ' the Idea Log: "' + name + '"');
+  return { ok: true, id: String(v[row - 1][0]).trim() };
+}
+
 /* ---------- Change Log + save points ---------- */
 const clog_ = () => tab_('Change Log', ['When', 'Page', 'What changed'], [160, 170, 620]);
 function pageName_(k) {
@@ -146,6 +202,7 @@ function pageName_(k) {
   if (k === 'home') return 'Standards';
   if (k === 'start') return 'Home';
   if (k === 'manage') return 'Manage page';
+  if (k === 'connect') return 'Connect to ____';
   const m = /^(standard|strategy)-(.+)$/.exec(k); if (m) return (m[1] === 'standard' ? 'Standard ' : 'Strategy: ') + m[2];
   return k;
 }

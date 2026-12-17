@@ -137,24 +137,25 @@ function cnRes(k){
   return `<span class="cn-r">Book: ${esc(x.title)}, ${esc(x.author)}</span>`;
 }
 const cnLab=y=>/^(def|fit|bond|prop|pair)/.test(y)?"Why it matters":"Why it works";
-const cnHasWhy=y=>!!(y&&BY["why-"+y]);
-function cnWhy(y){const w=BY["why-"+y];
-  return `${F(w,"text","p")}<h5>Research</h5>${w.src.length?`<ul>${w.src.map(k=>`<li>${esc(SRC[k].found)} <a href="${SRC[k].url}" target="_blank" rel="noopener">${esc(SRC[k].by)}</a></li>`).join("")}</ul>`:`<p class="muted">No study listed for this one.${cnLab(y)==="Why it works"?" It's a practical tip.":""}</p>`}${w.res.length?`<h5>Resources</h5><div class="cn-rs">${w.res.map(cnRes).join("")}</div>`:""}`}
+const cnHasWhy=x=>!!(BY["why-"+x.y]||(x.idea&&x.idea.why)||ciRes(x).length);
+function cnWhy(x){const w=BY["why-"+x.y],r=(w?w.res.map(cnRes).join(""):"")+ciLinks(x);
+  return `${w?F(w,"text","p"):x.idea&&x.idea.why?F(x.idea,"why","p"):""}${w?`<h5>Research</h5>${w.src.length?`<ul>${w.src.map(k=>`<li>${esc(SRC[k].found)} <a href="${SRC[k].url}" target="_blank" rel="noopener">${esc(SRC[k].by)}</a></li>`).join("")}</ul>`:`<p class="muted">No study listed for this one.${cnLab(x.y)==="Why it works"?" It's a practical tip.":""}</p>`}`:""}${r?`<h5>Resources</h5><div class="cn-rs">${r}</div>`:""}`}
 /* the same ideas as plain lists, all on one page */
 function cnText(id,sl,flow){
-  const why=x=>cnHasWhy(x.y)?`<details class="cn-wd"><summary>${cnLab(x.y)}</summary><div>${cnWhy(x.y)}</div></details>`:"";
+  const why=x=>cnHasWhy(x)?`<details class="cn-wd"><summary>${cnLab(x.y)}</summary><div>${cnWhy(x)}</div></details>`:"";
   if(flow)return `<div class="cn-text" data-pe="v.tx-${id}">${sl.map(x=>`<div class="cn-tb" data-pe="v.sl-${x.pe}">${x.k?`<h3>${esc(x.k)}</h3>`:""}${x.h}</div>`).join("")}</div>`;
   const of=x=>x.g==="p"?"p":x.k||x.g;
   const gs=[...new Set(sl.map(of))];
-  return `<div class="cn-text" data-pe="v.tx-${id}">${gs.map(g=>{const a=sl.filter(x=>of(x)===g),one=a.length===1;return `<div class="cn-tg">${g==="p"?"":`<h3>${esc(g)}</h3>`}<ul${one?' class="one"':""}>${a.map(x=>`<li data-pe="v.sl-${x.pe}">${x.k&&x.k!==g?`<b class="cn-tk">${esc(x.k)}</b>`:""}${x.h}${why(x)}</li>`).join("")}</ul></div>`}).join("")}</div>`;
+  return `<div class="cn-text" data-pe="v.tx-${id}">${gs.map(g=>{const a=sl.filter(x=>of(x)===g),one=a.length===1;return `<div class="cn-tg">${g==="p"?"":`<h3>${esc(g)}</h3>`}<ul${one?' class="one"':""}>${a.map(x=>`<li data-pe="v.sl-${x.pe}">${x.k&&x.k!==g?`<b class="cn-tk">${esc(x.k)}</b>`:""}${x.h}${why(x)}${ciRow(x)}</li>`).join("")}</ul></div>`}).join("")}</div>`;
 }
 function cnDeck(id,sl,flow){
-  if(CN.view==="text")return cnText(id,sl,flow);
+  if(!flow){sl=ciSlides(id,sl);if(!sl.length)return ciBar(id)+`<div class="empty">Nothing here right now.</div>`}
+  if(CN.view==="text")return (flow?"":ciBar(id))+cnText(id,sl,flow);
   const n=sl.length,at=DK[id]=Math.max(0,Math.min(DK[id]||0,n-1)),gs=[...new Set(sl.map(x=>x.g))];
-  return `<div class="cn-deck${flow?" flow":""}${DKALL[id]?" all":""}" data-dk="${id}" data-pe="v.dk-${id}">
+  return (flow?"":ciBar(id))+`<div class="cn-deck${flow?" flow":""}${DKALL[id]?" all":""}" data-dk="${id}" data-pe="v.dk-${id}">
   ${gs.length>1?`<div class="cn-groups" role="group" aria-label="Jump to" data-pe="v.dkg-${id}">${gs.map(g=>{const f=sl.findIndex(x=>x.g===g),c=sl.filter(x=>x.g===g).length;return `<button type="button" data-dkto="${f}" data-g="${esc(g)}" aria-pressed="${sl[at].g===g}" style="--c:${sl[f].c}">${esc(g)}${c>1?` <span>${c}</span>`:""}</button>`}).join("")}</div>`:""}
-  <div class="cn-slides" data-pe="v.dks-${id}">${sl.map((x,i)=>{const two=cnHasWhy(x.y),kick=x.k===""?"":`<div class="cn-kick">${esc(x.k||x.g)}</div>`,front=`${kick}<div class="cn-sb">${x.h}</div>`;
-    return `<div class="cn-slide${i===at?" on":""}${two?" two":""}" data-g="${esc(x.g)}" data-pe="v.sl-${x.pe}" style="--c:${x.c}">${two?`<div class="cn-flip"><div class="cn-face cn-front">${front}<button type="button" class="cn-turn" data-turn>Flip: ${cnLab(x.y).toLowerCase()}</button></div><div class="cn-face cn-back" inert><div class="cn-kick">${cnLab(x.y)}</div><div class="cn-sb cn-why">${cnWhy(x.y)}</div><button type="button" class="cn-turn" data-turn>Flip back</button></div></div>`:front}</div>`}).join("")}</div>
+  <div class="cn-slides" data-pe="v.dks-${id}">${sl.map((x,i)=>{const two=cnHasWhy(x),kick=x.k===""?"":`<div class="cn-kick">${esc(x.k||x.g)}</div>`,front=`${kick}<div class="cn-sb">${x.h}</div>`;
+    return `<div class="cn-slide${i===at?" on":""}${two?" two":""}" data-g="${esc(x.g)}" data-pe="v.sl-${x.pe}" style="--c:${x.c}">${two?`<div class="cn-flip"><div class="cn-face cn-front">${front}<button type="button" class="cn-turn" data-turn>Flip: ${cnLab(x.y).toLowerCase()}</button></div><div class="cn-face cn-back"${cnEd()?"":" inert"}><div class="cn-kick">${cnLab(x.y)}</div><div class="cn-sb cn-why">${cnWhy(x)}</div><button type="button" class="cn-turn" data-turn>Flip back</button></div></div>`:front}${flow?"":ciRow(x)}</div>`}).join("")}</div>
   <div class="cn-dnav" data-pe="v.dkn-${id}"><button type="button" class="btn alt" data-dkgo="-1"${at?"":" disabled"}>Back</button><span class="cn-count" role="status">${at+1} of ${n}</span><button type="button" class="btn" data-dkgo="1"${at<n-1?"":" disabled"}>Next</button><button type="button" class="cn-all" data-dkall aria-pressed="${!!DKALL[id]}">${DKALL[id]?"One at a time":"See all"}</button></div></div>`;
 }
 function cnTurn(s,on){const b=s.querySelector(".cn-back");if(!b)return;s.classList.toggle("flipped",on);b.inert=!on;s.querySelector(".cn-front").inert=on}
@@ -162,6 +163,9 @@ function cnTurn(s,on){const b=s.querySelector(".cn-back");if(!b)return;s.classLi
 document.addEventListener("click",e=>{const s=e.target.closest(".cn-slide.two");if(!s||(window.PageEditor&&PageEditor.isOn()))return;
   const btn=e.target.closest("[data-turn]");if(!btn&&(e.target.closest("a,button,input,label,summary")||String(getSelection()||"")))return;
   const on=!s.classList.contains("flipped");cnTurn(s,on);if(btn)s.querySelector(on?".cn-back .cn-turn":".cn-front .cn-turn").focus({preventScroll:true})});
+/* while editing, both sides show and both can be changed */
+const cnEd=()=>document.documentElement.classList.contains("pe-on");
+new MutationObserver(()=>document.querySelectorAll(".cn-slide.two").forEach(s=>{const f=s.classList.contains("flipped");s.querySelector(".cn-back").inert=!cnEd()&&!f;s.querySelector(".cn-front").inert=!cnEd()&&f})).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 function cnGo(d,i){
   const id=d.dataset.dk,sl=[...d.querySelectorAll(".cn-slide")];i=Math.max(0,Math.min(i,sl.length-1));DK[id]=i;
   sl.forEach((x,j)=>{x.classList.toggle("on",j===i);if(!DKALL[id])cnTurn(x,false)});
@@ -205,6 +209,7 @@ function connectPage(){
   const self=CN.rel==="self",pr=me&&them&&BY["pair-"+cnPair()],sl=[],tp=them&&cnTips();
   const add=(g,c,pe,h,k,y)=>sl.push({g,c,pe,h,k:k||undefined,y:y||pe}),big=(x,f,q)=>`<p class="cn-bigt">${q?'"':""}${F(x,f)}${q?'"':""}</p>`,G="#8fd3bd",Y="#ffd37e",P="#c9b8ea",B="#a9c8ea";
   const forW=w&&!self&&them?", for "+w.name:"";
+  cnPlaces=[tp&&tp.id,w&&w.id].filter(Boolean);
   if(tp)tp.ways.forEach((_,j)=>add("Try this",G,tp.id+"-w"+j,big(tp,"ways."+j)));
   if(w)w.ways.forEach((_,j)=>add("Try this",G,w.id+"-w"+j,big(w,"ways."+j),"Try this"+forW));
   if(tp)tp.say.forEach((_,j)=>add("Say this",Y,tp.id+"-s"+j,big(tp,"say."+j,1),"",tp.id+"-s"));
