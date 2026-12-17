@@ -11,6 +11,20 @@ const AGE=[
  {id:"adult",name:"an adult",yrs:"30 to 64",ways:["Pick something short that's easy to fit in, like a walk or a quick game.","Ask who they are outside of work and taking care of people.","Bring back something they loved as a kid."],say:["What do you do that's just for you?","What did you do for fun when you were a kid?"],me:"Let yourself play without making it useful, and follow their idea sometimes."},
  {id:"older",name:"an older adult",yrs:"65 and up",ways:["Ask about the games, songs and recipes they grew up with.","Do things with them, not for them.","Ask them to teach you something, then teach them something back."],say:["What did you and your friends play growing up?","Would you show me how?"],me:"Tell them what you played, then ask to learn one of theirs."}
 ];
+/* what each age is called once "I am" is picked (I am, then who). Any pair not here keeps its usual name */
+const CALL=[
+ ["child","child","a peer my age"],["child","teen","an older peer"],["child","young","a young grown-up"],["child","adult","a grown-up"],["child","older","an older grown-up"],
+ ["teen","child","a younger kid"],["teen","teen","a peer my age"],
+ ["young","young","a peer my age"],["young","adult","an older peer"],
+ ["adult","young","a younger adult"],["adult","adult","a peer my age"],
+ ["older","adult","a younger adult"],["older","older","a peer my age"]
+].map(([m,t,name])=>({id:m+"-"+t,name}));
+/* tips that fit better when a kid is the one connecting */
+const KID=[
+ {id:"child",ways:["Ask to join what they're playing.","Take turns picking the game.","Find one thing you both like."],say:["Can I play too?","Do you want to pick first?"]},
+ {id:"teen",ways:["Ask them to teach you something they're good at.","Show them something you like.","If they're busy, it's okay. Try again another time."],say:["Can you show me how?","What did you like when you were my age?"]},
+ {id:"grown",ways:["Ask them to teach you a game they played as a kid.","Show them your favorite game and teach them the rules.","Ask them to make something with you."],say:["What did you play when you were my age?","Will you play this with me?"]}
+];
 /* when both blanks are filled in */
 const PAIR=[
  {id:"same",name:"You're close in age",note:"You may remember the same games, shows and songs, so start there. You can still be very different people."},
@@ -126,16 +140,18 @@ function cnRelOK(c){const m=CN.me,t=CN.them,mk=cnKid(m),tk=cnKid(t);
   return !mk&&!tk;                                   /* coworker, team, a student's family, partner: adults only */
 }
 const cnPair=()=>{const o=AGE.map(a=>a.id),m=o.indexOf(CN.me),t=o.indexOf(CN.them);return m===t?"same":m<t?"up":cnKid(CN.them)&&!cnKid(CN.me)?"lead":"down"};
-const cnBlank=()=>CN.name.trim()||(CN.rel==="self"?"myself":(BY["age-"+CN.them]||BY["who-"+CN.rel]||{}).name||"____");
+const cnBlank=()=>CN.name.trim()||(CN.rel==="self"?"myself":(cnCall(CN.them)||BY["who-"+CN.rel]||{}).name||"____");
+const cnCall=t=>BY["call-"+CN.me+"-"+t]||BY["age-"+t];
+const cnTips=()=>{const m=CN.me,t=CN.them;return cnKid(m)&&!cnKid(t)?BY["kid-grown"]:m==="child"?BY["kid-"+t]:BY["age-"+t]};
 function connectPage(){
   cnImport();
   if(CN.mode==="paper")return cnPaper();
   const me=BY["age-"+CN.me],them=BY["age-"+CN.them],w=BY["who-"+CN.rel];
-  const pick=(l,k,ok)=>D[l].map(x=>`<button type="button" class="chip${CN[k]===x.code?" on":""}" data-cn="${k}" data-v="${x.code}" aria-pressed="${CN[k]===x.code}"${ok&&!ok(x.code)?' aria-disabled="true"':""}>${F(x,"name")}${x.yrs?` <span class="cn-yr">${F(x,"yrs")}</span>`:""}</button>`).join("");
+  const pick=(l,k,ok)=>D[l].map(x=>`<button type="button" class="chip${CN[k]===x.code?" on":""}" data-cn="${k}" data-v="${x.code}" aria-pressed="${CN[k]===x.code}"${ok&&!ok(x.code)?' aria-disabled="true"':""}>${F(k==="them"?cnCall(x.code):x,"name")}${x.yrs?` <span class="cn-yr">${F(x,"yrs")}</span>`:""}</button>`).join("");
   const col=(h,x,f)=>`<div><h4>${h}</h4><ul>${x[f].map((_,j)=>`<li>${F(x,f+"."+j)}</li>`).join("")}</ul></div>`;
   const self=CN.rel==="self",pr=me&&them&&BY["pair-"+cnPair()];
   const tips=!me&&!them&&!w?`<p class="muted">Pick at least one choice above to see ways to connect.</p>`:`
-    ${them?`<div class="cn-ways" data-pe="v.cn-a-${them.code}">${col("Ways to connect",them,"ways")}${col("Try saying",them,"say")}${me?`<div><h4>Your part</h4><p>${F(me,"me")}</p></div>`:""}</div>`:me&&!self?`<div class="cn-ways" data-pe="v.cn-m-${me.code}"><div><h4>Your part</h4><p>${F(me,"me")}</p></div></div>`:""}
+    ${them?`<div class="cn-ways" data-pe="v.cn-a-${CN.me||"any"}-${them.code}">${col(`Ways to connect with ${esc(cnCall(them.code).name.replace(/\bmy\b/,"your"))}`,cnTips(),"ways")}${col("Try saying",cnTips(),"say")}${me?`<div><h4>Your part</h4><p>${F(me,"me")}</p></div>`:""}</div>`:me&&!self?`<div class="cn-ways" data-pe="v.cn-m-${me.code}"><div><h4>Your part</h4><p>${F(me,"me")}</p></div></div>`:""}
     ${pr?`<p class="cn-note" data-pe="v.cn-pn-${pr.code}"><b>${F(pr,"name")}:</b> ${F(pr,"note")}</p>`:""}
     ${w?`<div class="cn-ways" data-pe="v.cn-w-${w.code}">${col(self?"Ways to connect with yourself":`More ideas for ${esc(w.name)}`,w,"ways")}${col(self?"Ask yourself":"Try saying",w,"say")}<div><h4>Usually a good fit</h4><p>${w.bond.map(b=>`<b>${esc(get("bond",b).name)}:</b> ${esc(get("bond",b).link)}`).join("<br>")}</p></div></div>`:""}`;
   return `<div class="cn-x cn-top" data-pe="v.cn-top"><h2>Connect to <span class="cn-blank" id="cnblank">${esc(cnBlank())}</span></h2>
