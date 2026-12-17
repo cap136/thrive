@@ -4,7 +4,7 @@ A resource bank for social-emotional learning, built on the Ohio K-2 SEL standar
 
 Live site: https://cap136.github.io/thrive/
 
-Home (`#start`) is only doors: the five guides (standards, strategies, `#skills`, `#needs`, `#brain`), then the tools. The explaining happens on each page. `#calm` lists every calm tool; Strategies sorts the same tools by strategy.
+Home (`#start`) is a map: a long header for standards, executive functioning and strategies, each with its parts as tabs. Each tab opens its own page with the same header and tabs (`#area-A`, `#group-base`, `#strategy-breath`). Parts of the brain and human needs are tags on each standard and skill; tapping one opens `#brain` or `#needs`. `#calm` lists every calm tool.
 
 - `data.js`: starting content (standards, skills, strategies, resources, books, media)
 - `calm.js`: calm tools, copied from the Emotion Regulation Strategy Library sheet on Dec 15, 2026

@@ -14,7 +14,7 @@ const em=s=>emo?s+" ":"";
 const SEED={};
 const seed=(list,arr,idOf)=>{SEED[list]=arr.map(x=>Object.assign({},x,{id:idOf(x),list,code:x.id}))};
 seed("kind",Object.entries(KINDS).map(([id,x])=>Object.assign({id},x)),x=>"kind-"+x.id);   /* the five guides on Home */
-seed("comp",COMPETENCIES,x=>"comp-"+x.id);seed("std",STANDARDS,x=>"std-"+x.id);seed("ef",EF_SKILLS,x=>"ef-"+x.id);
+seed("tier",BUILD,x=>"tier-"+x.id);seed("comp",COMPETENCIES,x=>"comp-"+x.id);seed("std",STANDARDS,x=>"std-"+x.id);seed("ef",EF_SKILLS,x=>"ef-"+x.id);
 seed("strat",STRATEGIES,x=>"strat-"+x.id);seed("buddy",BUDDIES,x=>"buddy-"+x.id);seed("needs",NEEDS,x=>"needs-"+x.id);seed("aud",AUDIENCES,x=>"aud-"+x.id);
 seed("res",RESOURCES,x=>"res-"+slug(x.title));seed("book",BOOKS,x=>"book-"+slug(x.title));seed("read",RELATED_READS,x=>"read-"+slug(x.title));
 seed("media",MEDIA,x=>"media-"+slug(x.title));seed("calm",CALM,x=>"calm-"+slug(x.title));
@@ -113,27 +113,59 @@ const MANY={Activity:"Activities",Practice:"Practices"},plural=(w,n)=>n===1?w:MA
 const low=w=>w.startsWith("YouTube")?w:w.toLowerCase();
 
 /* ---------- pages ---------- */
-/* Home is only doors: the five guides first and biggest, then the tools. The explaining happens on each page. */
-const GUIDES=[["std","standards"],["strat","strategies"],["ef","skills"],["needs","needs"],["buddy","brain"]];
-const DOORS=[["calm","Calm tools","calm"],["library","Slides, trainings and printables","library"],["books","Books","books"],["media","Movies and shows","media"],["notes","Big ideas from books and podcasts","notes"],["talk","Ways to talk about it","talk"],["connect","Connect to ____","connect"],["crosswalk","See how it all connects","crosswalk"]];
+/* ---------- the map: a long header for each big group, with its parts as tabs under it ----------
+   Home shows all of them. A part's own page shows the same header and tabs, with that tab open. */
 const ARR=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
+const BANDS={
+  std:{all:"standards",tabs:()=>D.comp.map(c=>({id:c.id,href:"area-"+c.code,color:c.color,h:`<span class="code" style="background:${c.color}">${c.code}</span>${F(c,"name","b")}`}))},
+  ef:{all:"skills",tabs:()=>D.tier.map(t=>({id:t.id,href:"group-"+t.code,color:t.color,h:`<span>${F(t,"name","b")}<small>${t.steps.map(x=>esc(get("ef",x.ef).name)).join(", ")}</small></span>`}))},
+  strat:{all:"strategies",tabs:()=>D.strat.map(x=>({id:x.id,href:"strategy-"+x.code,color:get("kind","strat").color,h:F(x,"name","b")}))}};
+function band(k,on){
+  const x=get("kind",k),b=BANDS[k];
+  return `<section class="band${on?" in":""}" data-pe="v.band-${k}" style="--k:${x.color}"><a class="bhead" href="#${b.all}" data-pe="v.bh-${k}"><span class="bname">${kindName(k)}</span><span class="ball">See all ${D[k].length} ${ARR}</span></a>
+  <nav class="btabs" data-pe="v.bt-${k}" aria-label="${esc(x.name)}">${b.tabs().map(t=>`<a class="btab${t.id===on?" on":""}" href="#${t.href}" data-pe="v.b-${t.id}" style="--c:${t.color}"${t.id===on?` aria-current="page"`:""}>${t.h}</a>`).join("")}</nav></section>`;
+}
+const DOORS=[["calm","Calm tools","calm"],["library","Slides, trainings and printables","library"],["books","Books","books"],["media","Movies and shows","media"],["notes","Big ideas from books and podcasts","notes"],["talk","Ways to talk about it","talk"],["connect","Connect to ____","connect"],["crosswalk","See how it all connects","crosswalk"]];
 function start(){
   return `<div class="intro" data-pe="v.intro"><h2>Tools for feelings, thinking skills and getting along</h2></div>
-  <section data-pe="v.teach"><h3 class="hsec">What it teaches</h3>
-    <div class="guides" data-pe="v.guides">${GUIDES.map(([k,h])=>{const x=get("kind",k);return `<a class="guide" href="#${h}" data-pe="v.g-${k}" style="background:${x.color}"><span class="gnum"><b>${D[k].length}</b> ${F(x,"unit")}</span><span class="gname">${kindName(k)}</span><span class="garr">${ARR}</span></a>`}).join("")}</div></section>
+  ${band("std")}${band("ef")}${band("strat")}
   <section class="sec" data-pe="v.use"><h3 class="hsec sm">What you can use</h3>
     <div class="doors" data-pe="v.doors">${DOORS.map(([k,t,h])=>`<a class="door" href="#${h}" data-pe="v.d-${k}"><span>${t}</span>${ARR}</a>`).join("")}</div></section>`;
 }
 
-/* ---------- the guides that don't have a page of their own elsewhere: thinking skills, needs, parts of the brain ---------- */
-const backHome=`<a class="back" href="#start">Back to Home</a>`;
-function guide(k){
-  const x=get("kind",k),uses=c=>D.std.filter(s=>(s[k]||[]).includes(c)),lib=c=>k==="ef"?[...D.res,...D.book,...D.calm].filter(r=>(r.ef||[]).includes(c)).length:0;
-  return `${backHome}<h2>${kindName(k)}</h2>${F(x,"desc","p")}
-  <div class="btns gbtns" data-pe="v.gb">${k==="ef"?`<a class="btn" href="#order">See a suggested building order</a>`:""}<a class="btn${k==="ef"?" alt":""}" href="#crosswalk" data-set="x.mode=${k}">See them beside the standards</a></div>
-  <div class="grid" data-pe="v.gl">${D[k].map(i=>{const st=uses(i.code),n=lib(i.code);return `<div class="card gcard" ${key(i)} style="border-top-color:${x.color}">${brain(i,"h3")}${i.desc?F(i,"desc","p"):""}${i.kid?`<p class="kid">${F(i,"kid")}</p>`:""}
-    <div class="tags"><span class="muted">Standards that use it:</span> ${st.length?stdTags(st.map(s=>s.code)):`<span class="muted">none yet</span>`}</div>${n?`<div class="btns"><a class="btn alt" href="#library" data-set="lib.ef=${i.code}">See ${n} resource${n===1?"":"s"}</a></div>`:""}</div>`}).join("")}</div>`;
+/* brain and needs show up as tags; tapping one opens its explanation */
+const linkTags=x=>{const row=(l,lab,c,h)=>(x[l]||[]).length?`<div class="tags lt"><span class="ltl">${lab}</span>${x[l].map(i=>`<a class="tag ${c}" href="#${h}-${i}">${brain(get(l,i))}</a>`).join("")}</div>`:"";
+  return row("buddy",F(get("kind","buddy"),"name"),"bd","brain")+row("needs",F(get("kind","needs"),"name"),"hn","needs")};
+const stdCard=s=>`<div class="card gcard" ${key(s)} style="border-top-color:${compOf(s).color}"><a class="stl" href="#standard-${s.code}">${chip(s)}${F(s,"text")}</a>${linkTags(s)}<div class="btns">${det(s)}</div></div>`;
+const efCard=(i,color)=>{const st=D.std.filter(s=>(s.ef||[]).includes(i.code)),n=[...D.res,...D.book,...D.calm].filter(r=>(r.ef||[]).includes(i.code)).length;
+  return `<div class="card gcard" ${key(i)} style="border-top-color:${color}">${F(i,"name","h3")}<p class="kid">${F(i,"kid")}</p>${linkTags(i)}
+    <div class="tags lt"><span class="ltl">Standards</span>${stdTags(st.map(s=>s.code))}</div><div class="btns">${n?`<a class="btn alt" href="#library" data-set="lib.ef=${i.code}">See ${n} resource${n===1?"":"s"}</a>`:""}${det(i)}</div></div>`};
+function areaPage(c){
+  const x=BY["comp-"+c];if(!x)return start();
+  return `${backHome}${band("std",x.id)}<div class="bpanel" data-pe="v.panel"><h2>${F(x,"name")}</h2>${F(x,"desc","p")}
+  <div class="grid" data-pe="v.gl">${D.std.filter(s=>s.code[0]===c).map(stdCard).join("")}</div></div>`;
 }
+const efGroup=t=>`<div class="grid" data-pe="v.gl-${t.code}">${t.steps.map(s=>efCard(get("ef",s.ef),t.color)).join("")}</div>`;
+function groupPage(c){
+  const t=BY["tier-"+c];if(!t)return start();
+  return `${backHome}${band("ef",t.id)}<div class="bpanel" data-pe="v.panel"><h2>${F(t,"name")}</h2>${F(t,"desc","p")}${efGroup(t)}<div class="btns gbtns" data-pe="v.gb"><a class="btn" href="#order">How to build these skills</a></div></div>`;
+}
+const backHome=`<a class="back" href="#start">Back to Home</a>`;
+function skills(){
+  const x=get("kind","ef");
+  return `${backHome}${band("ef")}${F(x,"desc","p")}<div class="btns gbtns" data-pe="v.gb"><a class="btn" href="#order">See a suggested building order</a><a class="btn alt" href="#crosswalk" data-set="x.mode=ef">See them beside the standards</a></div>
+  ${D.tier.map(t=>`<section class="sec" data-pe="v.sg-${t.code}"><h3 class="bth" style="--c:${t.color}">${F(t,"name")}</h3>${efGroup(t)}</section>`).join("")}`;
+}
+/* what the brain and needs tags mean, with everything tagged to each one */
+function guide(k){
+  const x=get("kind",k);
+  return `${backHome}<h2>${kindName(k)}</h2>${F(x,"desc","p")}
+  <div class="btns gbtns" data-pe="v.gb"><a class="btn" href="#crosswalk" data-set="x.mode=${k}">See them beside the standards</a></div>
+  <div class="grid" data-pe="v.gl">${D[k].map(i=>{const st=D.std.filter(s=>(s[k]||[]).includes(i.code)),ef=D.ef.filter(s=>(s[k]||[]).includes(i.code));return `<div class="card gcard" id="t-${i.code}" tabindex="-1" ${key(i)} style="border-top-color:${x.color}">${brain(i,"h3")}${F(i,"desc","p")}
+    ${st.length?`<div class="tags lt"><span class="ltl">Standards</span>${stdTags(st.map(s=>s.code))}</div>`:""}${ef.length?`<div class="tags lt"><span class="ltl">Skills</span>${ef.map(e=>{const t=D.tier.find(t=>t.steps.some(s=>s.ef===e.code));return `<a class="tag ef" href="#group-${t?t.code:"base"}">${F(e,"name")}</a>`}).join("")}</div>`:""}</div>`}).join("")}</div>`;
+}
+/* after a brain or needs tag is tapped, go to that card */
+function toTag(){const m=/^#(?:brain|needs)-(\w+)$/.exec(location.hash),t=m&&document.getElementById("t-"+m[1]);if(t){t.classList.add("hit");t.scrollIntoView({block:"center"});t.focus({preventScroll:true})}}
 /* every calm tool in one list; the Strategies page sorts the same tools by strategy */
 function calmPage(){
   const f=FL.calm,its=D.calm.filter(c=>hitQ(c,f.q)&&(!f.fmt||c.fmt===f.fmt)&&(!f.strat||(c.strat||[]).includes(f.strat)));
@@ -162,7 +194,7 @@ function standardPage(code){
   const books=D.book.filter(b=>stdHas(b,code)&&audOK(b)),media=D.media.filter(m=>stdHas(m,code)&&audOK(m)).sort(byBest),reads=D.read.filter(r=>stdHas(r,code)),ideas=notesFor(x=>stdHas(x,code)).sort((a,b)=>a.std.indexOf(code)-b.std.indexOf(code));
   const i=D.std.indexOf(s),prev=D.std[i-1],next=D.std[i+1],pre={std:[code],aud:aud==="all"?["teacher"]:[aud]};
   const n=k=>D.calm.filter(t=>t.strat[0]===k&&audOK(t)).length;
-  return `<a class="back" href="#standards">All standards</a>
+  return `${backHome}${band("std",c.id)}
   <div class="card" data-pe="v.head" style="border-left:8px solid ${c.color}">
     <div class="muted">${F(c,"name")}</div>
     <h2 style="display:flex;gap:10px;align-items:center">${chip(s)} ${F(s,"text")}</h2>
@@ -204,7 +236,7 @@ function strategies(only){
     return cat({id:"s-"+s.code,h:"h3",n:mine.length,unit:mine.length===1?"tool":"tools",color:"var(--sun)",open:f.q&&mine.length,title:F(s,"name"),label:s.name,desc:F(s,"desc","p"),
       meta:mine.length?tally(mine,c=>c.fmt).map(([k,n])=>n+" "+low(plural(k,n))).join(", "):"No calm tools match this view yet",
       body:`${s.when?`<p><b>Good for:</b> ${F(s,"when")}</p>`:""}<h4>Standards it supports</h4><ul class="stdl two">${stdsOf(s).map(x=>`<li><a href="#standard-${x.code}">${chip(x)}<span>${esc(x.text)}</span></a></li>`).join("")}</ul><h4>Calm tools</h4>${tools(s,mine,show)}`})}).join("")}</div>`;
-  return `<a class="back" href="#strategies">All strategies</a>${flt}
+  return `${backHome}${band("strat","strat-"+only)}${flt}
   ${ss.map(s=>{const mine=mineOf(s),also=list.filter(c=>(c.strat||[]).slice(1).includes(s.code));
     return `<section class="sec" data-pe="v.s-${s.code}"><div class="card strat" data-pe="v.sc-${s.code}"><h2 style="border:0">${F(s,"name")}</h2>${F(s,"desc","p")}${s.when?`<p><b>Good for:</b> ${F(s,"when")}</p>`:""}<div class="tags">${stdTags(stdsOf(s).map(x=>x.code))}</div></div>
     ${tools(s,mine,mine)}
@@ -225,7 +257,7 @@ function crosswalk(){
 
 /* the skills as blocks that stack, then a card for each one with matching resources */
 function order(){
-  let n=0;const tiers=BUILD.map(t=>({...t,steps:t.steps.map(s=>({...s,x:get("ef",s.ef),n:t.help?0:++n}))}));
+  let n=0;const tiers=D.tier.map(t=>({...t,steps:t.steps.map(s=>({...s,x:get("ef",s.ef),n:t.help?0:++n}))}));
   const block=s=>`<button type="button" class="bblock" data-jump="${s.ef}">${s.n?`<b>${s.n}</b>`:""}<span>${esc(s.x.name)}</span></button>`;
   const layer=(t,c="")=>`<div class="blayer ${c}" style="--c:${t.color}"><div class="blab">${esc(t.name)}</div><div class="bblocks">${t.steps.map(block).join("")}</div></div>`;
   const found=c=>[...D.res,...D.book,...D.calm].filter(r=>audOK(r)&&(r.ef||[]).includes(c));
@@ -236,7 +268,7 @@ function order(){
   <p class="muted">Read the picture from the bottom up. Tap a block to jump to that skill.</p>
   <div class="bpic" data-pe="v.bpic"><div class="bstack">${[tiers[2],tiers[1],tiers[0]].map(t=>layer(t)).join("")}</div>${layer(tiers[3],"side")}</div>
   <div class="card" data-pe="v.bpace"><b>How long to spend:</b> about 3 weeks on each numbered skill, with a review week after every two. Keep practicing the earlier ones as you add new ones.</div>
-  ${tiers.map((t,i)=>`<section class="sec" data-pe="v.bt${i}"><h3 class="bth" style="--c:${t.color}">${esc(t.name)}</h3><p>${esc(t.desc)}</p><div class="${t.help?"grid":""}">${t.steps.map(s=>`<div class="card bstep" id="b-${s.ef}" tabindex="-1" data-pe="v.b-${s.ef}" style="--c:${t.color}"><h4>${s.n?`<span class="bnum">${s.n}</span>`:""}${F(s.x,"name")} <span class="aside">(${F(s.x,"kid")})</span></h4>
+  ${tiers.map((t,i)=>`<section class="sec" data-pe="v.bt${i}"><h3 class="bth" style="--c:${t.color}">${F(t,"name")}</h3>${F(t,"desc","p")}<div class="${t.help?"grid":""}">${t.steps.map(s=>`<div class="card bstep" id="b-${s.ef}" tabindex="-1" data-pe="v.b-${s.ef}" style="--c:${t.color}"><h4>${s.n?`<span class="bnum">${s.n}</span>`:""}${F(s.x,"name")} <span class="aside">(${F(s.x,"kid")})</span></h4>
     ${s.on?`<p><b>How it builds:</b> ${esc(s.on)}</p>`:""}<p><b>${t.help&&i===2?"Supports to use":"Ways to practice"}:</b> ${esc(s.try)}</p>${s.next?`<p><b>Ready for the next block when:</b> ${esc(s.next)}</p>`:""}${uses(s.ef)}</div>`).join("")}</div></section>`).join("")}
   <p class="muted" data-pe="v.bsrc">Based on the order in Dawson and Guare's list of executive skills, with Emotional Control moved ahead of Working Memory. Adele Diamond's research also describes flexibility as building on self-control and working memory. No one order has been proven best.</p>`;
 }
@@ -300,26 +332,27 @@ function aboutPage(){
 }
 
 /* ---------- which page ---------- */
-const PAGES={start,home,skills:()=>guide("ef"),needs:()=>guide("needs"),brain:()=>guide("buddy"),calm:calmPage,connect:()=>connectPage(),manage:()=>window.managePage?managePage():"",strategies:()=>strategies(),order,crosswalk,library,media:mediaPage,books:booksPage,notes:notesPage,talk:talkPage,about:aboutPage};
+const PAGES={start,home,skills,needs:()=>guide("needs"),brain:()=>guide("buddy"),calm:calmPage,connect:()=>connectPage(),manage:()=>window.managePage?managePage():"",strategies:()=>strategies(),order,crosswalk,library,media:mediaPage,books:booksPage,notes:notesPage,talk:talkPage,about:aboutPage};
 window.tbKey=()=>{
   let h=decodeURIComponent((location.hash||"").slice(1)).replace(/^\//,"").replace(/^standard\//,"standard-").split("?")[0];
   if(h==="media-best")return "media";
-  return h==="standards"?"home":PAGES[h]||/^standard-|^strategy-/.test(h)?h:"start";
+  h=h.replace(/^(brain|needs)-\w+$/,"$1");
+  return h==="standards"?"home":PAGES[h]||/^(standard|strategy|area|group)-/.test(h)?h:"start";
 };
 function route(){
-  rebuild();const k=tbKey(),m=/^(standard|strategy)-(\w+)$/.exec(k);
-  $("#view").innerHTML=m?(m[1]==="standard"?standardPage(m[2]):strategies(m[2])):PAGES[k]();
+  rebuild();const k=tbKey(),m=/^(standard|strategy|area|group)-(\w+)$/.exec(k);
+  $("#view").innerHTML=m?({standard:standardPage,strategy:strategies,area:areaPage,group:groupPage})[m[1]](m[2]):PAGES[k]();
   const all=$("[data-all]");if(all)allBtn(all);
   tbMast();if(window.manageBar)manageBar();
 }
 /* the header is fixed HTML, so her edits to it stay put; only highlights and shared names change */
 function tbMast(){
-  const k=tbKey(),top=k.startsWith("standard")?"home":k.startsWith("strategy")?"strategies":["skills","needs","brain","calm"].includes(k)?"start":k;
+  const k=tbKey(),top=/^standard|^area/.test(k)?"home":k.startsWith("strategy")?"strategies":["skills","needs","brain","calm"].includes(k)||k.startsWith("group")?"start":k;
   document.querySelectorAll(".tabs a").forEach(a=>{const on=a.dataset.k===top;a.classList.toggle("on",on);on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
   const e=$("#emob");e.textContent="Emojis: "+(emo?"on":"off");e.setAttribute("aria-pressed",emo);
 }
 let lastKey=tbKey();
-window.addEventListener("hashchange",()=>{if(location.hash==="#media-best")FL.media.best="1";closeBox();route();const k=tbKey();if(k!==lastKey){lastKey=k;window.scrollTo(0,0)}});
+window.addEventListener("hashchange",()=>{if(location.hash==="#media-best")FL.media.best="1";closeBox();route();const k=tbKey();if(k!==lastKey){lastKey=k;window.scrollTo(0,0)}toTag()});
 
 /* ---------- categories: tap the button, or anywhere on the row ---------- */
 document.addEventListener("click",e=>{
@@ -364,6 +397,7 @@ const FIELDS={
   calm:[["title","Name"],["url","Link","url"],["fmt","Format","pick"],["note","How to use it","area"],["strat","Strategies (the first one you pick is its main one)","multi"],["aud","Who it's for","multi"],["ages","Ages"],["time","How long it takes"],["cost","Cost"]],
   std:[["text","Standard","area"],["k2","K-2 indicators, one per line","lines"],["talk","Ways to say it, one per line","lines"],["ef","EF skills","multi"],["strat","Strategies","multi"],["buddy","Parts of the brain (Brain Buddies)","multi"],["needs","Needs that come first","multi"]]
 };
+FIELDS.ef=[["name","Skill"],["kid","In kid words"],["buddy","Parts of the brain (Brain Buddies)","multi"],["needs","Human needs","multi"]];
 FIELDS.note=[["title","Title"],["idea","The idea","area"],["tryit","Try it","area"],["say","Say it","area"],["topic","Topics (the first one you pick is where it shows)","multi"],["src","Books and podcasts","multi"],["srcx","Another book or podcast, if it isn't in that list"],["std","Standards","multi"],["aud","Who it's for","multi"],["strat","Strategies","multi"],["ef","EF skills","multi"],["best","\"Doing their best\" idea","check"]];
 const box=document.createElement("div");box.className="tb-box";box.hidden=true;box.setAttribute("role","dialog");box.setAttribute("aria-label","Details and tags");document.body.appendChild(box);
 let boxId=null,boxT=null,boxSnap=false,pos=null;
@@ -383,7 +417,7 @@ function openBox(id){
     if(k==="sel")return `<label>${esc(lab)}<select data-k="${f}">${[["res","Resources"],["calm","Calm tools"],["book","Books"],["media","Movies and shows"]].map(([c,n])=>`<option value="${c}"${(v||"res")===c?" selected":""}>${n}</option>`).join("")}</select></label>`;
     if(k==="pick"){const o=f==="age"?["Kids","Teens","Adults"]:f==="grp"?uniq(Object.values(LIB).concat(Object.values(BY)).map(y=>y.grp)):uniq((LIB[id]?Object.values(LIB).concat(D.res):D[x.list]).map(y=>y[f]));return `<label>${esc(lab)}<input type="text" data-k="${f}" list="dl-${f}" value="${esc(v)}"><datalist id="dl-${f}">${o.map(y=>`<option value="${esc(y)}">`).join("")}</datalist></label>`}
     return `<label>${esc(lab)}<input type="${k==="url"?"url":"text"}" data-k="${f}" value="${esc(v)}"></label>`}).join("")}
-  ${x.list==="std"?"":`<button type="button" class="tb-del" data-x="del">${LIB[id]||tbKey()==="manage"?"Hide from the site":"Remove from the bank"}</button>`}<div class="tb-say" role="status">Saves as you go. Tap outside to close.</div></div>`;
+  ${x.list==="std"||x.list==="ef"?"":`<button type="button" class="tb-del" data-x="del">${LIB[id]||tbKey()==="manage"?"Hide from the site":"Remove from the bank"}</button>`}<div class="tb-say" role="status">Saves as you go. Tap outside to close.</div></div>`;
   box.hidden=false;box.classList.remove("small");
   if(!pos)pos={x:innerWidth-box.offsetWidth-16,y:90};placeBox();
 }

@@ -93,19 +93,20 @@ const STANDARDS = [
     talk: ["New things can feel wiggly AND exciting.", "Be curious, not judgmental. What might be cool about this?", "First ___, then ___. Here's what's coming next."] }
 ];
 
+/* The brain and needs tags on each skill are a starting point; change them with Details and tags */
 const EF_SKILLS = [
-  { id: "RI", name: "Response Inhibition", kid: "Stop & think before I act" },
-  { id: "WM", name: "Working Memory", kid: "Hold the steps in my head" },
-  { id: "EC", name: "Emotional Control", kid: "Handle big feelings" },
-  { id: "FL", name: "Flexibility", kid: "Switch to Plan B" },
-  { id: "SA", name: "Sustained Attention", kid: "Stay with it" },
-  { id: "TI", name: "Task Initiation", kid: "Get started" },
-  { id: "PP", name: "Planning / Prioritization", kid: "Make a plan, do the important thing first" },
-  { id: "OR", name: "Organization", kid: "Keep my stuff & ideas in order" },
-  { id: "TM", name: "Time Management", kid: "Know how long things take" },
-  { id: "GP", name: "Goal-Directed Persistence", kid: "Keep going toward my goal" },
-  { id: "MC", name: "Metacognition", kid: "Notice my own thinking" },
-  { id: "ST", name: "Stress Tolerance", kid: "Handle the unknown & change" }
+  { id: "RI", name: "Response Inhibition", kid: "Stop & think before I act", buddy: ["boss"], needs: ["safety","regulation","rest"] },
+  { id: "WM", name: "Working Memory", kid: "Hold the steps in my head", buddy: ["boss"], needs: ["regulation","rest"] },
+  { id: "EC", name: "Emotional Control", kid: "Handle big feelings", buddy: ["alarm","boss","body"], needs: ["safety","regulation","connection"] },
+  { id: "FL", name: "Flexibility", kid: "Switch to Plan B", buddy: ["boss","checker"], needs: ["safety","regulation"] },
+  { id: "SA", name: "Sustained Attention", kid: "Stay with it", buddy: ["boss","checker"], needs: ["rest","meaning"] },
+  { id: "TI", name: "Task Initiation", kid: "Get started", buddy: ["boss","spark"], needs: ["competence","autonomy"] },
+  { id: "PP", name: "Planning / Prioritization", kid: "Make a plan, do the important thing first", buddy: ["boss"], needs: ["competence","autonomy"] },
+  { id: "OR", name: "Organization", kid: "Keep my stuff & ideas in order", buddy: ["boss"], needs: ["competence"] },
+  { id: "TM", name: "Time Management", kid: "Know how long things take", buddy: ["boss"], needs: ["competence"] },
+  { id: "GP", name: "Goal-Directed Persistence", kid: "Keep going toward my goal", buddy: ["spark","boss"], needs: ["meaning","competence"] },
+  { id: "MC", name: "Metacognition", kid: "Notice my own thinking", buddy: ["boss","checker"], needs: ["safety","autonomy"] },
+  { id: "ST", name: "Stress Tolerance", kid: "Handle the unknown & change", buddy: ["alarm","engine","boss"], needs: ["safety","connection","rest"] }
 ];
 
 const STRATEGIES = [
@@ -160,20 +161,20 @@ const KINDS = {
 /* ---------- Suggested building order for the executive functioning skills (the Building order page) ----------
    Starts from the order in Dawson and Guare's list. Emotional Control is moved up one, to sit before Working Memory. */
 const BUILD = [
-  { name: "The base", color: "#f9a3af", desc: "Stopping, calming and remembering. The other skills lean on these three.", steps: [
+  { id: "base", name: "The base", color: "#f9a3af", desc: "Stopping, calming and remembering. The other skills lean on these three.", steps: [
     { ef: "RI", on: "This is the base. Every other skill needs a pause first.", try: "Red Light, Green Light, Simon Says, and taking turns.", next: "They can stop with one reminder most of the time." },
     { ef: "EC", on: "Pausing gives kids a moment to notice the feeling.", try: "Naming feelings, and practicing calm tools while everyone is already calm.", next: "They can name a feeling and pick a calm tool with a little help." },
     { ef: "WM", on: "It's easier to hold on to steps when you're calm.", try: "Saying directions back, memory games, and songs that add on.", next: "They can follow a two-step direction without hearing it again." } ] },
-  { name: "Built on the base", color: "#ffd37e", desc: "Switching, sticking with it and getting started. These use the first three together.", steps: [
+  { id: "next", name: "Built on the base", color: "#ffd37e", desc: "Switching, sticking with it and getting started. These use the first three together.", steps: [
     { ef: "FL", on: "Kids have to stop Plan A and remember Plan B.", try: "Plan A and Plan B stories, changing one rule in a game, and finding two ways to solve a problem.", next: "They can try a Plan B when someone prompts them." },
     { ef: "SA", on: "Kids have to ignore distractions and remember what they're doing.", try: "Listening games, and short work times that grow a minute at a time.", next: "They can stay with a short task until it's done or the timer ends." },
     { ef: "TI", on: "Kids have to stop the fun thing, handle the \"ugh\" feeling, and remember the first step.", try: "First-step cards, a countdown to start, and starting together.", next: "They can start a task they know soon after being asked." } ] },
-  { name: "Grown-ups help with these for now", color: "#a9cdd3", help: true, desc: "Most K-2 students still need an adult to set these up. Use the supports now, and teach the skills more directly in about grades 3 to 5.", steps: [
+  { id: "help", name: "Grown-ups help with these for now", color: "#a9cdd3", help: true, desc: "Most K-2 students still need an adult to set these up. Use the supports now, and teach the skills more directly in about grades 3 to 5.", steps: [
     { ef: "PP", try: "First/then boards and picture schedules." },
     { ef: "OR", try: "Labeled bins, and a photo of what \"cleaned up\" looks like." },
     { ef: "TM", try: "Visual timers, and guessing how long something will take." },
     { ef: "GP", try: "One small goal at a time, with a way to see progress." } ] },
-  { name: "All along the way", color: "#c9b8ea", help: true, desc: "These grow alongside every other skill, so they don't need their own turn.", steps: [
+  { id: "along", name: "All along the way", color: "#c9b8ea", help: true, desc: "These grow alongside every other skill, so they don't need their own turn.", steps: [
     { ef: "MC", try: "End a lesson with \"What helped?\" or \"What could we try next time?\"" },
     { ef: "ST", try: "Practice small changes and surprises while everyone is calm. This goes well with Emotional Control." } ] }
 ];

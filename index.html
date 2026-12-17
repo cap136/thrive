@@ -156,13 +156,19 @@ body.mg #printb,body.mg #emob,body.mg .pe-toggle{display:none}body.mg .mgb{backg
 .card.note{border-left:6px solid var(--c);margin:0;display:flex;flex-direction:column}.card.note h4{margin:0 0 4px;font-family:Lato,system-ui,sans-serif;font-size:1.08rem;line-height:1.3}.card.note p{margin:3px 0 6px}.card.note .ntsay{background:color-mix(in srgb,var(--c) 22%,#fff);border-radius:9px;padding:7px 10px}.card.note .ntsrc{font-size:.85rem;margin-top:auto;padding-top:4px}
 .ntg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}.catbd .card.note{background:var(--bg);box-shadow:none}.ntmore{margin:16px 0}.ntmore summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
 .hsec{font-size:1.45rem;margin:14px 0 10px}.hsec.sm{font-size:1.15rem}
-.guides{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-.guide{display:flex;flex-direction:column;gap:8px;min-height:218px;padding:16px;border-radius:16px;color:#13292d;text-decoration:none;box-shadow:0 1px 4px #0001;transition:transform .12s,box-shadow .12s}.guide:hover{transform:translateY(-3px);box-shadow:0 8px 20px #0002}
-.gnum{font-size:.95rem}.gnum b{display:block;font:600 2.6rem/1.1 Oswald,sans-serif}.gname{font:600 1.3rem/1.25 Oswald,sans-serif;text-wrap:balance}.gname .aside{display:block;font:400 .95rem/1.3 Lato,system-ui,sans-serif}.garr{margin-top:auto;align-self:flex-end}.garr svg,.door svg{width:20px;height:20px;display:block;flex:none}
+.door svg,.ball svg{width:15px;height:15px;display:block;flex:none}
 .doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.door{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px;padding:10px 14px;border-radius:12px;background:var(--card);color:var(--ink);font-weight:700;text-decoration:none;border:1.5px solid var(--line);line-height:1.3}.door:hover{background:var(--mist)}.door svg{width:15px;height:15px;color:var(--ink2)}
 .gbtns{margin:0 0 16px}.gcard{border-top:6px solid;margin:0}.gcard h3{margin:0 0 4px;font-size:1.15rem}.gcard p{margin:3px 0 8px}
-@media(max-width:1000px){.guides{grid-template-columns:repeat(6,minmax(0,1fr))}.guide{grid-column:span 2;min-height:180px}.guide:nth-child(-n+2){grid-column:span 3}.doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.guides,.doors{grid-template-columns:minmax(0,1fr);gap:9px}.guide,.guide:nth-child(-n+2){grid-column:auto;min-height:76px;flex-direction:row;align-items:center;gap:14px;padding:10px 14px}.gnum{flex:0 0 74px;text-align:center;font-size:.82rem}.gnum b{font-size:1.7rem}.gname{flex:1;font-size:1.15rem}.garr{margin:0;align-self:center}.door{min-height:50px}}
+.band{margin:0 0 22px;border-radius:16px;background:color-mix(in srgb,var(--k) 30%,#fff);box-shadow:0 1px 4px #0001;overflow:hidden}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--k);color:#13292d;text-decoration:none;padding:15px 20px}.bname{font:600 1.65rem/1.2 Oswald,sans-serif}.ball{display:inline-flex;align-items:center;gap:6px;font-weight:700;white-space:nowrap}.bhead:hover .ball{text-decoration:underline}
+.btabs{display:flex;gap:6px;padding:10px 10px 0}.btab{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:9px;min-height:68px;padding:10px 12px;background:#fff;color:var(--ink);text-decoration:none;border-radius:11px 11px 0 0;border-top:6px solid var(--c);line-height:1.25}.btab:hover{background:var(--bg)}.btab .code{flex:none}.band:not(.in) .btab:has(small){align-items:flex-start}.btab b{overflow-wrap:break-word}.btab small{display:block;font-size:.84rem;line-height:1.35;color:var(--ink2);margin-top:3px}
+.band.in{margin-bottom:0;border-radius:16px 16px 0 0}.band.in .bhead{padding:9px 18px}.band.in .bname{font-size:1.25rem}.band.in .btab{min-height:54px;background:#ffffffa6}.band.in .btab small{display:none}.band.in .btab.on{background:var(--card);box-shadow:inset 0 0 0 2px var(--ink);clip-path:inset(0 0 2px 0)}
+.band.in+*{margin-top:18px}.bpanel{background:color-mix(in srgb,#fff 65%,var(--bg));border-radius:0 0 16px 16px;padding:4px 18px 20px}.band.in+.bpanel{margin-top:0}
+.stl{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--ink);font-weight:700;line-height:1.35}.stl:hover{text-decoration:underline}.stl .code{flex:none}
+.tags.lt{align-items:center;margin-top:9px}.ltl{font-size:.8rem;font-weight:700;color:var(--ink2);flex-basis:100%}.lt a.tag{padding:5px 11px;font-size:.84rem}.lt a.tag:hover{text-decoration:underline}.tag.hn{background:#e0edef}.hit{outline:3px solid var(--rose);outline-offset:3px}
+@media(max-width:1000px){.doors{grid-template-columns:repeat(2,minmax(0,1fr))}.btab{padding:9px;gap:7px;font-size:.92rem}}
+@media(max-width:720px){.bhead{padding:12px 14px}.bname{font-size:1.3rem}.btabs{flex-direction:column;gap:5px;padding:8px}.btab{min-height:48px;flex:none;border-radius:9px;border-top:0;border-left:7px solid var(--c)}.band.in .btabs{display:grid;grid-template-columns:1fr 1fr}.band.in .btab{min-height:46px;padding:5px 8px;gap:7px;font-size:.86rem;line-height:1.2}.band.in .btab .code{min-width:24px;height:24px;font-size:.8rem}.band.in .btab.on{clip-path:none}.bpanel{padding:4px 12px 16px}}
+@media(max-width:560px){.doors{grid-template-columns:minmax(0,1fr);gap:9px}.door{min-height:50px}}
 .pe-on main{padding-bottom:140px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -176,14 +182,14 @@ body.mg #printb,body.mg #emob,body.mg .pe-toggle{display:none}body.mg .mgb{backg
 <div class="crumbs" id="crumbs"><button type="button" id="printb">Print this page</button><button type="button" id="emob" aria-pressed="false">Emojis: off</button><span class="note" id="note" role="status"></span><a class="mgb" id="mgb" href="#manage" hidden>Manage</a></div>
 <main><div id="view"></div></main>
 <footer>Built by Caitlin Phillips, M.Ed., BCBA. Standards: Ohio K-12 SEL Standards (2019), K-2 band. <a href="#manage">Owner</a></footer>
-<script src="data.js?v=8"></script>
+<script src="data.js?v=24"></script>
 <script src="calm.js?v=8"></script>
 <script src="why.js?v=18"></script>
 <script src="connect.js?v=22"></script>
 <script src="ideas.js?v=20"></script>
 <script src="notes.js?v=22"></script>
 <script src="store.js?v=8"></script>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 <script src="manage.js?v=8"></script>
 <script src="editor.js?v=8"></script>
 <script>route()</script>
