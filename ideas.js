@@ -28,7 +28,7 @@ const ciLinks=x=>ciRes(x).map((r,i)=>`${link(r.u)?`<a class="cn-r" href="${esc(l
 /* ---------- where an idea can go ---------- */
 const ciCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const ciWhere=()=>[["Connecting to",D.age.map(a=>[a.id,ciCap(a.name)])],["When a kid is connecting to",[["kid-child","A child"],["kid-teen","A teen"],["kid-grown","A grown-up"]]],["How I know them",D.who.map(w=>[w.id,ciCap(w.name)])],["Other tabs",[["kinds","Kinds of connection"],["props","What makes it play"]]]];
-const ciPlace=p=>{for(const [g,l] of ciWhere())for(const [v,n] of l)if(v===p)return g==="Other tabs"?n:g+" "+n.charAt(0).toLowerCase()+n.slice(1);return "Connect page"};
+const ciPlace=p=>{for(const [g,l] of ciWhere())for(const [v,n] of l)if(v===p)return g==="Other tabs"?n:(g==="How I know them"?"Ways to connect:":g)+" "+n.charAt(0).toLowerCase()+n.slice(1);return "Connect page"};
 const ciSpot=(on,x)=>(on?"On the page: ":"Saved for later: ")+x;
 const ciTxt=h=>{const d=document.createElement("div");d.innerHTML=h;return [...d.querySelectorAll("h3,p,li")].map(n=>n.textContent.trim()).filter(Boolean).join("\n")||d.textContent.trim()};
 
@@ -84,7 +84,7 @@ function ires(pe){const x=CISL[pe];if(!x)return;IM={m:"res",pe};iopen("Add a res
 const onPage=r=>/^On the page:/.test(r.spot);
 function ilistHTML(){
   const q=IQ.toLowerCase(),a=ILIST.filter(r=>(IALL||/Thrive Bank/i.test(r.projects+r.spot)||r.spot)&&(!q||(r.title+" "+r.notes+" "+r.tags+" "+r.id).toLowerCase().includes(q)));
-  return a.length?a.map(r=>`<div class="ci-it"><b>${esc(r.title)}</b><div class="muted">${esc([r.id,r.spot?r.spot.replace(/ \[[^\]]*\]$/,""):r.type].filter(Boolean).join(" · "))}</div>${onPage(r)?"":`<button type="button" class="ci-alt" data-ix="bring" data-id="${esc(r.id)}">${r.spot?"Put it back on the page":"Use this idea"}</button>`}</div>`).join(""):`<p class="muted">${IALL?"Nothing matches.":"Nothing saved for Thrive Bank yet. Pick Everything to see the rest of your Idea Log."}</p>`;
+  return a.length?a.map(r=>`<div class="ci-it"><b>${esc(r.title)}</b><div class="muted">${esc([r.id,r.spot?r.spot.replace(/ \[[^\]]*\]$/,""):r.type].filter(Boolean).join(" · "))}</div>${onPage(r)?"":`<button type="button" class="ci-alt" data-ix="bring" data-id="${esc(r.id)}">${r.spot?"Put it on the page":"Use this idea"}</button>`}</div>`).join(""):`<p class="muted">${IALL?"Nothing matches.":"Nothing saved for Thrive Bank yet. Pick Everything to see the rest of your Idea Log."}</p>`;
 }
 async function ilist(){IM={m:"list"};iopen("Bring in from Idea Log","<p>Getting your ideas...</p>");
   const j=await ciPost({action:"ideaList"});if(!IM||IM.m!=="list")return;if(!j){ibox.querySelector(".tb-b p").textContent="Your ideas didn't load.";return}
@@ -99,7 +99,7 @@ async function ibring(id,btn){
     ciEdit(it=>{const kk=pe.startsWith("idea-")?pe:"cx-"+pe;if(pe.startsWith("idea-")&&!it[kk])return;it[kk]=Object.assign({},it[kk],{res:((it[kk]||{}).res||[]).concat(res)})})}
   else if(k.includes("|")){const [place,g]=k.split("|");ciAdd({place,g,text:r.title,why:c.why,res:c.res,log:r.id})}
   else ciEdit(it=>{const o=Object.assign({},it["cx-"+k]);delete o.off;if(Object.keys(o).length)it["cx-"+k]=o;else delete it["cx-"+k]});
-  r.spot=used.idea.spot;if(IM&&IM.m==="list"){ibox.querySelector(".ci-list").innerHTML=ilistHTML();ciSay("It's back on the page"+(k.startsWith("res:")||cnPlaces.some(p=>k.startsWith(p))||/^(prop|bond|def|kinds|props)/.test(k)?".":": "+r.spot.replace(/^On the page: /,"").replace(/ \[.*/,"")+"."))}
+  r.spot=used.idea.spot;if(IM&&IM.m==="list"){ibox.querySelector(".ci-list").innerHTML=ilistHTML();ciSay("It's on the page"+(k.startsWith("res:")||cnPlaces.some(p=>k.startsWith(p))||/^(prop|bond|def|kinds|props)/.test(k)?".":": "+r.spot.replace(/^On the page: /,"").replace(/ \[.*/,"")+"."))}
 }
 const ciHere=deck=>deck&&deck!=="ideas"?deck:cnPlaces[cnPlaces.length-1]||"age-child";
 const ciUrl=()=>{const u=fixUrl(IDR.ru||"");return u};
