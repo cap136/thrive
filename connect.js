@@ -78,7 +78,7 @@ const PLAY=[
 const POD={title:"The Four Kinds of Connections We Need",url:"https://podcasts.apple.com/us/podcast/the-four-kinds-of-connections-we-need/id1730985049?i=1000793834927"};
 
 /* ---------- what this device remembers ---------- */
-const CN0=()=>({me:"",them:"",rel:"",name:"",ppl:[{n:"",a:{},s:{}},{n:"",a:{},s:{}}],mode:"list",cur:0,step:0,chk:[]});
+const CN0=()=>({me:"",them:"",rel:"",ppl:[{n:"",a:{},s:{}},{n:"",a:{},s:{}}],mode:"list",cur:0,step:0,chk:[]});
 let CN=CN0();try{const v=JSON.parse(localStorage.getItem("thrivePlay"));if(v&&Array.isArray(v.ppl)&&v.ppl.length)CN=Object.assign(CN0(),v)}catch(e){}
 const cnShut=()=>{if(CN.mode==="paper")CN.mode="list"};cnShut();window.addEventListener("hashchange",cnShut);   /* coming back never opens on the paper copy */
 const cnSave=()=>lset("thrivePlay",JSON.stringify(CN));
@@ -140,7 +140,7 @@ function cnRelOK(c){const m=CN.me,t=CN.them,mk=cnKid(m),tk=cnKid(t);
   return !mk&&!tk;                                   /* coworker, team, a student's family, partner: adults only */
 }
 const cnPair=()=>{const o=AGE.map(a=>a.id),m=o.indexOf(CN.me),t=o.indexOf(CN.them);return m===t?"same":m<t?"up":cnKid(CN.them)&&!cnKid(CN.me)?"lead":"down"};
-const cnBlank=()=>CN.name.trim()||(CN.rel==="self"?"myself":(cnCall(CN.them)||BY["who-"+CN.rel]||{}).name||"____");
+const cnBlank=()=>(CN.rel==="self"?"myself":(cnCall(CN.them)||BY["who-"+CN.rel]||{}).name||"____");
 const cnCall=t=>BY["call-"+CN.me+"-"+t]||BY["age-"+t];
 const cnTips=()=>{const m=CN.me,t=CN.them;return cnKid(m)&&!cnKid(t)?BY["kid-grown"]:m==="child"?BY["kid-"+t]:BY["age-"+t]};
 function connectPage(){
@@ -162,7 +162,6 @@ function connectPage(){
     <div class="cn-q" data-pe="v.cn-me"><b>I am</b><div class="cn-chips">${pick("age","me")}</div></div>
     <div class="cn-q" data-pe="v.cn-them"><b>I want to connect to</b><div class="cn-chips">${pick("age","them")}</div></div>
     <div class="cn-q" data-pe="v.cn-rel"><b>How I know them (optional)</b><div class="cn-chips cn-sm">${pick("who","rel",cnRelOK)}</div></div>
-    <label class="cn-name"><b>Put a name in the blank (optional)</b><input type="text" id="cnname" maxlength="40" autocomplete="off" placeholder="First name or nickname" value="${esc(CN.name)}"></label>
     ${tips}
     <p class="muted" data-pe="v.cn-agen">Age is only a starting point. Go by the person, not the number.</p>
   </section>
@@ -273,7 +272,6 @@ document.addEventListener("click",e=>{
   cnDraw(["go","next","back","result","list"].includes(a));
 });
 document.addEventListener("input",e=>{const t=e.target;
-  if(t.id==="cnname"){CN.name=t.value;document.getElementById("cnblank").textContent=cnBlank();cnSave()}
-  else if(t.dataset&&t.dataset.cnn){CN.ppl[+t.dataset.cnn].n=t.value;cnSave()}
+  if(t.dataset&&t.dataset.cnn){CN.ppl[+t.dataset.cnn].n=t.value;cnSave()}
   else if(t.dataset&&t.dataset.cnk){const k=t.dataset.cnk;CN.chk=CN.chk.filter(c=>c!==k).concat(t.checked?k:[]);cnSave();document.getElementById("cnscore").innerHTML=cnScore(CN.chk.length)}
 });
