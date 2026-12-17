@@ -13,6 +13,7 @@ const em=s=>emo?s+" ":"";
 /* ---------- starting content, each thing with a lasting id ---------- */
 const SEED={};
 const seed=(list,arr,idOf)=>{SEED[list]=arr.map(x=>Object.assign({},x,{id:idOf(x),list,code:x.id}))};
+seed("kind",Object.entries(KINDS).map(([id,x])=>Object.assign({id},x)),x=>"kind-"+x.id);   /* the five guides on Home */
 seed("comp",COMPETENCIES,x=>"comp-"+x.id);seed("std",STANDARDS,x=>"std-"+x.id);seed("ef",EF_SKILLS,x=>"ef-"+x.id);
 seed("strat",STRATEGIES,x=>"strat-"+x.id);seed("buddy",BUDDIES,x=>"buddy-"+x.id);seed("needs",NEEDS,x=>"needs-"+x.id);seed("aud",AUDIENCES,x=>"aud-"+x.id);
 seed("res",RESOURCES,x=>"res-"+slug(x.title));seed("book",BOOKS,x=>"book-"+slug(x.title));seed("read",RELATED_READS,x=>"read-"+slug(x.title));
@@ -64,7 +65,7 @@ const stdTags=ids=>(ids||[]).includes("*")?`<span class="tag std">All standards<
 /* parts of the brain: the brain name always comes first, the buddy name is the aside */
 const brain=(x,tag="span",attr="")=>x.part?`<${tag}${attr}>${F(x,"part")} <span class="aside">(${F(x,"name")})</span></${tag}>`:F(x,"name",tag,attr);
 const brainTags=ids=>(ids||[]).map(i=>brain(get("buddy",i),"span",' class="tag bd"')).join("");
-const kindName=k=>esc(KINDS[k].name)+(KINDS[k].aside?` <span class="aside">(${esc(KINDS[k].aside)})</span>`:"");
+const kindName=k=>{const x=get("kind",k);return F(x,"name")+(x.aside?` <span class="aside">(${F(x,"aside")})</span>`:"")};
 const audTags=ids=>(ids||[]).map(i=>F(get("aud",i),"name","span",' class="tag nd"')).join("");
 const best=x=>x.best?`<span class="tag best">${em("💛")}Doing their best</span>`:"";
 const det=x=>`<button type="button" class="tbx" data-tb="edit" data-id="${esc(x.id)}">Details and tags</button>`;
@@ -112,61 +113,39 @@ const MANY={Activity:"Activities",Practice:"Practices"},plural=(w,n)=>n===1?w:MA
 const low=w=>w.startsWith("YouTube")?w:w.toLowerCase();
 
 /* ---------- pages ---------- */
+/* Home is only doors: the five guides first and biggest, then the tools. The explaining happens on each page. */
+const GUIDES=[["std","standards"],["strat","strategies"],["ef","skills"],["needs","needs"],["buddy","brain"]];
+const DOORS=[["calm","Calm tools","calm"],["library","Slides, trainings and printables","library"],["books","Books","books"],["media","Movies and shows","media"],["notes","Big ideas from books and podcasts","notes"],["talk","Ways to talk about it","talk"],["connect","Connect to ____","connect"],["crosswalk","See how it all connects","crosswalk"]];
+const ARR=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
 function start(){
-  const calm=D.calm.filter(audOK),res=D.res.filter(audOK),books=D.book.filter(audOK),media=D.media.filter(audOK),ideas=D.note.filter(audOK);
-  const stdsFor=(f,c)=>`<div class="tags"><span class="muted">Standards:</span> ${stdTags(D.std.filter(s=>(s[f]||[]).includes(c)).map(s=>s.code))}</div>`;
-  const rows=a=>a.length?`<ul class="rows">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<div class="empty">Nothing here yet.</div>`;
-  const go=(href,set,name,n)=>`<a class="golink" href="${href}" data-set="${esc(set)}"><b>${esc(name)}</b><span>${n}</span></a>`;
-  const more=(href,t)=>`<div class="btns"><a class="btn" href="${href}">${t}</a></div>`;
-  const p=t=>`<p>${t}</p>`;
-  const names=(l,f="name")=>D[l].map(x=>esc(x[f])).join(", ");
-  const kind=(k,inside,body)=>cat({id:k,n:D[k].length,unit:KINDS[k].unit,color:KINDS[k].color,title:kindName(k),label:KINDS[k].name,desc:p(esc(KINDS[k].desc)),inside,body});
-  const few=(a,f)=>{const t=tally(a,f).map(([k])=>k);return esc(t.slice(0,6).map(k=>low(k==="Slides"?k:plural(k,2))).join(", "))};
-  const teach=[
-    kind("std",D.comp.map(c=>`<span class="nw"><i class="sq" style="background:${c.color}">${c.code}</i> ${esc(c.name)}</span>`).join(""),
-      D.comp.map(c=>{const ss=D.std.filter(s=>s.code[0]===c.code);return cat({id:"comp-"+c.code,sub:1,h:"h4",n:c.code,color:c.color,title:F(c,"name"),label:c.name,desc:F(c,"desc","p"),meta:ss.length+" standard"+(ss.length===1?"":"s"),
-        body:`<ul class="stdl">${ss.map(s=>`<li><a href="#standard-${s.code}">${chip(s)}${F(s,"text")}</a></li>`).join("")}</ul>`})}).join("")+more("#standards","See all the standards")),
-    kind("strat",names("strat"),
-      rows(D.strat.map(s=>{const n=calm.filter(t=>t.strat[0]===s.code).length;return `${F(s,"name","b")}${F(s,"desc","div")}<div class="btns"><a class="btn alt" href="#strategy-${s.code}">See ${n} calm tool${n===1?"":"s"}</a></div>`}))),
-    kind("ef",names("ef"),
-      rows(D.ef.map(x=>`${F(x,"name","b")}${F(x,"kid","div",' class="kid"')}${stdsFor("ef",x.code)}`))+`<div class="btns"><a class="btn" href="#order">See a suggested building order</a><a class="btn alt" href="#crosswalk">See them side by side</a></div>`),
-    kind("needs",names("needs"),
-      rows(D.needs.map(x=>`${F(x,"name","b")}${F(x,"desc","div")}${stdsFor("needs",x.code)}`))),
-    kind("buddy",D.buddy.map(x=>`<span class="nw">${esc(x.part)} <span class="aside">(${esc(x.name)})</span></span>`).join(""),
-      rows(D.buddy.map(x=>`${brain(x,"b")}${F(x,"desc","div")}${stdsFor("buddy",x.code)}`)))];
-  const use=[
-    cat({id:"calm",n:calm.length,unit:"tools",inside:few(calm,c=>c.fmt),color:"#ffd37e",title:"Calm tools",label:"Calm tools",desc:p("Short videos, websites, apps and activities for calming down or resetting."),
-      body:calm.length?`<p class="muted">Pick a type:</p><div class="gol">${tally(calm,c=>c.fmt).map(([k,n])=>go("#strategies","calm.fmt="+k,plural(k,n),n)).join("")}</div>`+more("#strategies","See them by strategy"):rows([])}),
-    cat({id:"res",n:res.length,unit:"items",inside:few(res,r=>r.type||"Resource"),color:"#8fd3bd",title:"Slides, trainings and printables",label:"Slides, trainings and printables",desc:p("Ready-made lessons and trainings, plus games, printables and websites."),
-      body:res.length?`<p class="muted">Pick a type:</p><div class="gol">${tally(res,r=>r.type||"Resource").map(([k,n])=>go("#library","lib.type="+k,k==="Slides"?k:plural(k,n),n)).join("")}</div>${res.some(r=>r.grp)?`<p class="muted">Or pick a topic:</p><ul class="rows">${tally(res,r=>r.grp).map(([k,n])=>`<li>${go("#library","lib.grp="+k,k,n)}${GROUPS[k]?`<div class="muted">${esc(GROUPS[k])}</div>`:""}</li>`).join("")}</ul>`:""}`+more("#library","Search the whole library"):rows([])}),
-    cat({id:"books",n:books.length,unit:"books",inside:esc(books.slice(0,3).map(b=>b.title).join(", "))+(books.length>3?` and ${books.length-3} more`:""),color:"#dba9bd",title:"Books",label:"Books",desc:p("The big idea from each book, with training slides, websites and podcasts."),
-      body:rows(books.map(b=>`<b>${esc(b.title)}</b> <span class="muted">${esc(b.author)}</span>${F(b,"idea","div")}`))+more("#books","Open the bookshelf")}),
-    cat({id:"media",n:media.length,unit:"stories",inside:esc(tally(media,m=>m.age).map(([k,n])=>n+" for "+k.toLowerCase()).join(", ")),color:"#a9c8ea",title:"Movies and shows",label:"Movies and shows",desc:p("Scenes that show a skill in action, each with a question to ask afterward."),
-      body:media.length?`<p class="muted">Pick a group:</p><div class="gol">${tally(media,m=>m.age).map(([k,n])=>go("#media","media.age="+k,"For "+k.toLowerCase(),n)).join("")}${media.some(m=>m.best)?go("#media","media.best=1","\"Doing their best\" stories",media.filter(m=>m.best).length):""}</div>`+more("#media","See them all"):rows([])}),
-    cat({id:"talk",n:D.std.reduce((n,s)=>n+s.talk.length,0),unit:"phrases",inside:"phrases for all 5 areas, A to E",color:"#f9a3af",title:"Ways to talk about it",label:"Ways to talk about it",desc:p("Words to use with kids, with staff and with yourself when things are hard."),
-      body:`<p class="muted">One to try for each area:</p>`+rows(D.comp.map(c=>{const s=D.std.find(x=>x.code[0]===c.code&&x.talk.length);return s?`<b>${esc(c.name)}</b>${F(s,"talk.0","div")}`:""}).filter(Boolean))+more("#talk","See every phrase")}),
-    cat({id:"notes",n:ideas.length,unit:"ideas",inside:D.topic.map(t=>esc(t.name)).join(", "),color:"#c9b8ea",title:"Big ideas from books and podcasts",label:"Big ideas from books and podcasts",desc:p("Short takeaways you can use right away, each with something to try."),
-      body:ideas.length?`<p class="muted">Pick a topic:</p><div class="gol">${D.topic.map(t=>[t,ideas.filter(x=>x.topic.includes(t.code)).length]).filter(t=>t[1]).map(([t,n])=>go("#notes","notes.topic="+t.code,t.name,n)).join("")}</div>`+more("#notes","See them all"):rows([])}),
-    cat({id:"connect",n:D.age.length,unit:"age groups",inside:"ways to connect by age group and relationship, four kinds of connection, seven properties of play, and the Play match activity",color:"#f3c19b",title:"Connect to ____",label:"Connect to someone",desc:p("Fill in the blank, then find out what you have in common."),
-      body:`<p>Play match is for 2 to 4 people. Each person marks what they loved as a kid and what they like now. You see where you overlap and get things to do together.</p>`+more("#connect","Open Connect to ____")})];
-  return `<div class="intro" data-pe="v.intro"><h2>Tools for feelings, thinking skills and getting along</h2>
-    <p>Thrive Bank starts with Ohio's K-2 social-emotional learning (SEL) standards. Each one is matched to what's behind it, and to lessons, videos, books and words you can use.</p>
-    <p class="muted">Each box below tells you what it is and what it includes. Open one to see more.</p>
-    <div class="btns">${allB()}</div></div>
-  <div class="cols" data-pe="v.cols"><section data-pe="v.teach"><h2>What it teaches</h2><p class="muted secp">The 5 big ideas everything here connects to.</p>${teach.join("")}</section>
-  <section data-pe="v.use"><h2>What you can use</h2><p class="muted secp">The actual tools, lessons, books and words.</p>${use.join("")}</section></div>
-  <div class="hero" data-pe="v.hero">
-    <div class="quote"><h3>${em("💛")}What if they're doing the best they can?</h3>
-      <p>Brené Brown spent a chapter of <i>Rising Strong</i> on this question. Her husband Steve's answer: "my life is better when I assume that people are doing their best." Ross Greene says it for kids: <b>kids do well if they can.</b></p>
-      <div class="btns"><a class="btn" href="#media-best">See it in movies and shows</a><a class="btn alt" href="#talk">Ways to talk about it</a></div></div>
-    <div class="quote" style="border-left-color:var(--mint)"><h3>${em("🌱")}How this bank is built</h3>
-      <p>The <b>Ohio SEL standards</b> come first. Each one shows the <b>executive functioning skills</b> it leans on, the <b>regulation strategies</b> that fit, the <b>parts of the brain</b> (Brain Buddies) at work, and the <b>human needs</b> that have to be met first. Then come the slides, trainings, books, games and media.</p>
-      <div class="btns"><a class="btn" href="#crosswalk">Open the crosswalk</a><a class="btn alt" href="#library">Browse everything</a></div></div>
-  </div>`;
+  return `<div class="intro" data-pe="v.intro"><h2>Tools for feelings, thinking skills and getting along</h2></div>
+  <section data-pe="v.teach"><h3 class="hsec">What it teaches</h3>
+    <div class="guides" data-pe="v.guides">${GUIDES.map(([k,h])=>{const x=get("kind",k);return `<a class="guide" href="#${h}" data-pe="v.g-${k}" style="background:${x.color}"><span class="gnum"><b>${D[k].length}</b> ${F(x,"unit")}</span><span class="gname">${kindName(k)}</span><span class="garr">${ARR}</span></a>`}).join("")}</div></section>
+  <section class="sec" data-pe="v.use"><h3 class="hsec sm">What you can use</h3>
+    <div class="doors" data-pe="v.doors">${DOORS.map(([k,t,h])=>`<a class="door" href="#${h}" data-pe="v.d-${k}"><span>${t}</span>${ARR}</a>`).join("")}</div></section>`;
+}
+
+/* ---------- the guides that don't have a page of their own elsewhere: thinking skills, needs, parts of the brain ---------- */
+const backHome=`<a class="back" href="#start">Back to Home</a>`;
+function guide(k){
+  const x=get("kind",k),uses=c=>D.std.filter(s=>(s[k]||[]).includes(c)),lib=c=>k==="ef"?[...D.res,...D.book,...D.calm].filter(r=>(r.ef||[]).includes(c)).length:0;
+  return `${backHome}<h2>${kindName(k)}</h2>${F(x,"desc","p")}
+  <div class="btns gbtns" data-pe="v.gb">${k==="ef"?`<a class="btn" href="#order">See a suggested building order</a>`:""}<a class="btn${k==="ef"?" alt":""}" href="#crosswalk" data-set="x.mode=${k}">See them beside the standards</a></div>
+  <div class="grid" data-pe="v.gl">${D[k].map(i=>{const st=uses(i.code),n=lib(i.code);return `<div class="card gcard" ${key(i)} style="border-top-color:${x.color}">${brain(i,"h3")}${i.desc?F(i,"desc","p"):""}${i.kid?`<p class="kid">${F(i,"kid")}</p>`:""}
+    <div class="tags"><span class="muted">Standards that use it:</span> ${st.length?stdTags(st.map(s=>s.code)):`<span class="muted">none yet</span>`}</div>${n?`<div class="btns"><a class="btn alt" href="#library" data-set="lib.ef=${i.code}">See ${n} resource${n===1?"":"s"}</a></div>`:""}</div>`}).join("")}</div>`;
+}
+/* every calm tool in one list; the Strategies page sorts the same tools by strategy */
+function calmPage(){
+  const f=FL.calm,its=D.calm.filter(c=>hitQ(c,f.q)&&(!f.fmt||c.fmt===f.fmt)&&(!f.strat||(c.strat||[]).includes(f.strat)));
+  return `${backHome}<h2>Calm tools</h2><p>Short videos, websites, apps and activities for calming down or resetting. Check videos before students watch.</p>
+  <div class="filters" data-pe="v.flt">${search("calm","Search calm tools")}${sel("calm","fmt",uniq(D.calm.map(c=>c.fmt)).map(x=>[x,x]),"All types")}${sel("calm","strat",optsFor("strat"),"All strategies")}<button type="button" class="chip" data-reset="calm">Reset</button>${addB("calm","a calm tool",{strat:[f.strat||"breath"],aud:["student","teacher"],fmt:"Website"})}</div>
+  <p class="muted count">${its.length} tool${its.length===1?"":"s"}. <a href="#strategies">See them by strategy</a></p>
+  <div class="grid" data-pe="v.calml">${listOr(its,calmCard,"Nothing matches. Try Reset.")}</div>`;
 }
 
 function home(){
   return `<h2>Ohio SEL Standards, K-2</h2>
+  ${F(get("kind","std"),"desc","p")}
   <p>Ohio sorts its ${D.std.length} K-2 standards into ${D.comp.length} areas. The letter is the area and the number is the standard, so <b>B1</b> is the first standard in ${esc(get("comp","B").name)}.</p>
   <p class="muted">Tap a standard to see what it covers, what to say to kids, and everything linked to it.</p>
   <div class="grid">${D.comp.map(c=>`<div class="comp" ${key(c)}><div class="top" style="background:${c.color}">${c.code}. ${F(c,"name")}</div>${F(c,"desc","p",' class="compd"')}<ul>
@@ -209,7 +188,7 @@ function standardPage(code){
 
 const optsFor=(l,f="name")=>D[l].map(x=>[x.code,l==="std"?x.code+" "+x.text.slice(0,42):x.part?x.part+" ("+x.name+")":x[f]]);
 const sel=(o,k,opts,ph)=>`<select data-flt="${o}.${k}" aria-label="${ph}"><option value="">${ph}</option>${opts.map(([v,n])=>`<option value="${esc(v)}"${FL[o][k]===v?" selected":""}>${esc(n)}</option>`).join("")}</select>`;
-const FL={lib:{q:"",type:"",std:"",ef:"",strat:"",grp:""},media:{best:"",age:"",std:""},calm:{q:"",fmt:""},notes:{q:"",topic:"",src:"",std:"",strat:""},x:{mode:"ef"}};
+const FL={lib:{q:"",type:"",std:"",ef:"",strat:"",grp:""},media:{best:"",age:"",std:""},calm:{q:"",fmt:"",strat:""},notes:{q:"",topic:"",src:"",std:"",strat:""},x:{mode:"ef"}};
 const uniq=a=>[...new Set(a.filter(Boolean))].sort();
 const hitQ=(x,q)=>!q||JSON.stringify([x.title,x.author,x.note,x.idea,x.moment,x.tags,x.fmt,x.type]).toLowerCase().includes(q.toLowerCase());
 const search=(o,ph)=>`<input type="search" data-flt="${o}.q" placeholder="${ph}" aria-label="${ph}" value="${esc(FL[o].q)}">`;
@@ -235,7 +214,7 @@ function strategies(only){
 function crosswalk(){
   const m=FL.x.mode,cols=D[m],names={ef:"Executive functioning",strat:"Regulation strategies",buddy:"Parts of the brain",needs:"Human needs"};
   return `<h2>Crosswalk: standards and ${names[m].toLowerCase()}${m==="buddy"?` <span class="aside">(Brain Buddies)</span>`:""}</h2>
-  <p>${esc(KINDS[m].desc)} A dot means the standard uses it.</p>
+  <p>${F(get("kind",m),"desc")} A dot means the standard uses it.</p>
   <div class="filters" data-pe="v.flt">${Object.keys(names).map(k=>`<button type="button" class="chip ${m===k?"on":""}" data-mode="${k}">${names[k]}${k==="buddy"?" (Brain Buddies)":""}</button>`).join("")}</div>
   <p class="muted tip">${m==="ef"?"The 12 executive skills from Dawson and Guare, Smart but Scattered. <a href=\"#order\">See a suggested building order</a>.":m==="buddy"?"From the Relaxed & Regulated deck. Calm, connect, then think. Each brain part is explained under the table.":"Each column is explained under the table."}</p>
   <div class="scroll" tabindex="0"><table class="x"><thead><tr><th>Standard</th>${cols.map(c=>brain(c,"th",c.kid?` title="${esc(c.kid)}"`:"")).join("")}</tr></thead><tbody>
@@ -293,7 +272,9 @@ function booksPage(){
 
 function talkPage(){
   const box=(k,c,h,l)=>`<div class="card" data-pe="v.t-${k}" style="border-left:6px solid var(--${c})"><h3>${h}</h3><ul class="talk">${l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
-  return `<h2>${em("💬")}Ways to talk about it</h2><div class="grid" data-pe="v.tg">
+  return `<h2>${em("💬")}Ways to talk about it</h2><div class="quote" data-pe="v.best"><h3>${em("💛")}What if they're doing the best they can?</h3>
+      <p>Brené Brown spent a chapter of <i>Rising Strong</i> on this question. Her husband Steve's answer: "my life is better when I assume that people are doing their best." Ross Greene says it for kids: <b>kids do well if they can.</b></p>
+      <div class="btns"><a class="btn" href="#media-best">See it in movies and shows</a></div></div><div class="grid" data-pe="v.tg" style="margin-top:14px">
   ${box("kids","sun","With kids: were they doing it on purpose?",["Hmm, was that on purpose or an accident?","Maybe their amygdala (the Alarm) was ringing. What might they have been feeling?","What if they're doing the best they can right now?","Remember when Joy thought Sadness was ruining everything?","You can be upset AND they can be having a hard time. Both can be true."])}
   ${box("staff","mint","With staff: the reframe",["Kids do well if they can. What skill is lagging?","What's the unsolved problem here?","Is this won't, or can't right now?","Be curious, not judgmental.","Calm, connect, then think: which step are we on?"])}
   ${box("self","rose","For yourself",["I'm doing the very best I can right now.","What story am I making up about this person?","Did I deal with the stressor, or with the stress?","What would I say to a friend in this spot?","Assuming good intent doesn't mean no boundaries."])}</div>
@@ -305,6 +286,7 @@ function talkPage(){
 function aboutPage(){
   const gone=Object.values(BY).filter(x=>x.gone);
   return `<h2>About this bank</h2>
+  <div class="card" data-pe="v.a0"><h3>How this bank is built</h3><p>The <b>Ohio SEL standards</b> come first. Each one shows the <b>executive functioning skills</b> it leans on, the <b>regulation strategies</b> that fit, the <b>parts of the brain</b> (Brain Buddies) at work, and the <b>human needs</b> that have to be met first. Then come the slides, trainings, books, games and media.</p><div class="btns"><a class="btn" href="#crosswalk">Open the crosswalk</a><a class="btn alt" href="#library">Browse everything</a></div></div>
   <div class="card" data-pe="v.a1"><h3>Changing things</h3><ul>
   <li>Tap Edit page at the top. It asks for the Editor PIN once on each device.</li><li>Tap any words, then tap again to type. Enter makes a new line; tap away when you're done.</li><li>Renaming a resource, skill or strategy changes it everywhere it shows.</li><li>Details and tags opens the links and tags for one card. Add buttons show up on each list.</li><li>On the Crosswalk, tap a square to turn a connection on or off.</li><li>Canva and Drive links open for other people only if they're shared as "Anyone with the link."</li></ul></div>
   ${gone.length?`<div class="card gone noprint tbgone" data-pe="v.a2"><h3>Removed from the bank</h3><ul>${gone.map(x=>`<li>${esc(x.title||x.name)} <button type="button" class="tbx" data-tb="back" data-id="${esc(x.id)}">Put it back</button></li>`).join("")}</ul></div>`:""}
@@ -318,7 +300,7 @@ function aboutPage(){
 }
 
 /* ---------- which page ---------- */
-const PAGES={start,home,connect:()=>connectPage(),manage:()=>window.managePage?managePage():"",strategies:()=>strategies(),order,crosswalk,library,media:mediaPage,books:booksPage,notes:notesPage,talk:talkPage,about:aboutPage};
+const PAGES={start,home,skills:()=>guide("ef"),needs:()=>guide("needs"),brain:()=>guide("buddy"),calm:calmPage,connect:()=>connectPage(),manage:()=>window.managePage?managePage():"",strategies:()=>strategies(),order,crosswalk,library,media:mediaPage,books:booksPage,notes:notesPage,talk:talkPage,about:aboutPage};
 window.tbKey=()=>{
   let h=decodeURIComponent((location.hash||"").slice(1)).replace(/^\//,"").replace(/^standard\//,"standard-").split("?")[0];
   if(h==="media-best")return "media";
@@ -332,7 +314,7 @@ function route(){
 }
 /* the header is fixed HTML, so her edits to it stay put; only highlights and shared names change */
 function tbMast(){
-  const k=tbKey(),top=k.startsWith("standard")?"home":k.startsWith("strategy")?"strategies":k;
+  const k=tbKey(),top=k.startsWith("standard")?"home":k.startsWith("strategy")?"strategies":["skills","needs","brain","calm"].includes(k)?"start":k;
   document.querySelectorAll(".tabs a").forEach(a=>{const on=a.dataset.k===top;a.classList.toggle("on",on);on?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")});
   const e=$("#emob");e.textContent="Emojis: "+(emo?"on":"off");e.setAttribute("aria-pressed",emo);
 }
