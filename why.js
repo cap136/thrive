@@ -1,5 +1,5 @@
 /* The back of each slide on the Connect to ____ page: why it works, the research, and resources.
-   SRC = studies. found = what they found, in our own words. Every link was checked December 16, 2026.
+   SRC = studies. found = what they found, in our own words. Found by web search on December 16, 2026, and written from the abstracts and summaries, not the full papers.
    WHY = [slide, why it works, studies, resources]. No studies listed = it shows as a practical tip. */
 const SRC={
  play:{by:"Yogman et al., 2018",full:"Yogman, M., Garner, A., Hutchinson, J., Hirsh-Pasek, K., & Golinkoff, R. M. (2018). The power of play: A pediatric role in enhancing development in young children. Pediatrics, 142(3), e20182058.",url:"https://www.sarahlawrence.edu/cdi/pediatricsplay.pdf",found:"The American Academy of Pediatrics reports that playing with parents and peers builds social, language and thinking skills, and supports safe, steady relationships."},
