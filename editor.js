@@ -174,7 +174,7 @@ const shapeIcon=k=>`<svg viewBox="-4 -4 108 108" preserveAspectRatio="xMidYMid m
 /* picture frame shapes */
 const FR={rect:["Square corners",""],round:["Rounded","border-radius:9%"],circle:["Circle","border-radius:50%"],arch:["Arch","border-radius:50% 50% 0 0 / 38% 38% 0 0"],blob:["Blob","border-radius:42% 58% 55% 45% / 48% 40% 60% 52%"],hexagon:["Hexagon","clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)"],star:["Star","clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 92%,50% 71%,21% 92%,32% 57%,2% 35%,39% 35%)"]};
 const PAL=["#13201f","#ffffff","#9aa5a4","#0d8f8a","#3dc1d3","#4b8bff","#9b6bff","#f78fb3","#ff5a5f","#ff8a3d","#ffd60a","#a3cb38","#26de81","#7a4b1e"];
-const FONTS=[["Nunito","Lato,system-ui,sans-serif"],["Oswald","Oswald,Impact,sans-serif"],["Lilita One","'Lilita One',Impact,sans-serif","Lilita One"],["Easy to read","'Atkinson Hyperlegible',system-ui,sans-serif","Atkinson Hyperlegible:wght@400;700"],["Handwriting","'Patrick Hand','Comic Sans MS',cursive","Patrick Hand"],["Classic","Georgia,'Times New Roman',serif"],
+const FONTS=[["Nunito","Lato,system-ui,sans-serif"],["Oswald","Oswald,Impact,sans-serif"],["Lilita One","'Lilita One',Impact,sans-serif","Lilita One"],["Easy to read","'Atkinson Hyperlegible',system-ui,sans-serif","Atkinson Hyperlegible:wght@400;700"],["Caitlin Handwriting","'Caitlin Handwriting','Patrick Hand',cursive"],["Handwriting","'Patrick Hand','Comic Sans MS',cursive","Patrick Hand"],["Classic","Georgia,'Times New Roman',serif"],
  ["Fredoka","'Fredoka',system-ui,sans-serif","Fredoka:wght@400;700"],["Baloo 2","'Baloo 2',system-ui,sans-serif","Baloo 2:wght@400;800"],["Poppins","'Poppins',system-ui,sans-serif","Poppins:wght@400;800"],["Quicksand","'Quicksand',system-ui,sans-serif","Quicksand:wght@400;700"],
  ["Comic Neue","'Comic Neue','Comic Sans MS',cursive","Comic Neue:wght@400;700"],["Lexend","'Lexend',system-ui,sans-serif","Lexend:wght@400;800"],["Merriweather","'Merriweather',Georgia,serif","Merriweather:wght@400;900"],
  ["Marker","'Permanent Marker',cursive","Permanent Marker"],["Chalk","'Schoolbell','Patrick Hand',cursive","Schoolbell"],["Neon","'Monoton',Impact,sans-serif","Monoton"],["Typewriter","'Courier Prime','Courier New',monospace","Courier Prime:wght@400;700"]];
@@ -1082,3 +1082,6 @@ window.PageEditor={apply,setOn,data:()=>E,isOn:()=>ON,deselect:()=>deselect(),
  /* change the bank itself (add, edit details, remove); one undo step unless quiet */
  change(fn,quiet){if(!quiet)snap();fn(SP(true));save([]);rerender()}};
 })();
+
+/* Caitlin Handwriting: her own font, in fonts/ */
+;(()=>{const s=document.currentScript,st=document.createElement("style");st.textContent='@font-face{font-family:"Caitlin Handwriting";font-display:swap;src:url("'+new URL("fonts/caitlin-handwriting.woff2",(s&&s.src)||location.href).href+'") format("woff2")}';document.head.appendChild(st)})();
